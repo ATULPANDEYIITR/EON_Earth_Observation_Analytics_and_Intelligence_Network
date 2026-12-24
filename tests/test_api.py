@@ -3,7 +3,7 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
-from src.eon.api import create_app
+from src.eon.api import _csv_safe, create_app
 
 TOKEN = "a" * 32
 
@@ -76,7 +76,8 @@ def test_csv_export_neutralizes_formula_text(tmp_path):
     )
     assert response.status_code == 201
     exported = api.get("/api/v1/export.csv")
-    assert "' =HYPERLINK" in exported.text
+    assert "'=HYPERLINK" in exported.text
+    assert _csv_safe(" \\t=HYPERLINK") == "' \\t=HYPERLINK"
 
 
 def test_geojson_import(tmp_path):

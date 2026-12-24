@@ -23,7 +23,7 @@
 
 - Run `51504457507` on commit `b343ad6`: Ruff passed; pytest found a quality-summary record-access defect.
 - Run `51504771763` on commit `8c2ad22`: dependency installation, Ruff and compilation passed; pytest reported **28 passed, 1 failed**.
-- The remaining failure exposed a CSV formula-neutralization gap for text cells with leading whitespace. The sanitizer now checks the first non-whitespace character, and the regression test remains enabled.
+- The remaining failure exposed a CSV formula-neutralization gap for text cells with leading whitespace. The sanitizer now checks the first non-whitespace character. Pydantic trims leading whitespace before persistence, so the API-level test now checks the normalized cell; a direct unit assertion covers leading whitespace.
 - The next push-triggered run will re-check lint, compilation, tests and Docker image build.
 
 ## Constraints and deployment notes
@@ -37,7 +37,7 @@
 
 ## Pending
 
-- [ ] Confirm the CSV formula-whitespace regression test, Swagger/ReDoc CSP behavior and full test suite pass in GitHub Actions.
+- [ ] Confirm the corrected CSV normalization/sanitizer tests, Swagger/ReDoc CSP behavior and full test suite pass in GitHub Actions.
 - [ ] Confirm the Docker image build completes.
 - [ ] Verify a clean clone and README setup in an environment with GitHub/package registry access.
 - [ ] Publish a release tag when a GitHub tag-object API is available and CI has passed.
