@@ -61,6 +61,19 @@ def test_csv_export_and_security_headers(tmp_path):
     assert api.get("/api/v1/health").headers["x-content-type-options"] == "nosniff"
 
 
+def test_csv_export_neutralizes_formula_text(tmp_path):
+    api = client(tmp_path)
+    payload = record("formula-001")
+    payload["site_name"] = " =HYPERLINK(\"https://example.invalid\",\"open\")"
+    response = api.post(
+        "/api/v1/observations", json=payload,
+        headers={"Authorization": f"Bearer {TOKEN}"},
+    )
+    assert response.status_code == 201
+    exported = api.get("/api/v1/export.csv")
+    assert "' =HYPERLINK" in exported.text
+
+
 def test_geojson_import(tmp_path):
     api = client(tmp_path)
     feature = {

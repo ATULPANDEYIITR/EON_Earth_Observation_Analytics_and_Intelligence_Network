@@ -110,7 +110,7 @@ def quality_summary(observations: Iterable[Observation]) -> dict[str, Any]:
         "quality_tiers": tiers,
         "high_cloud_observations": sum(item.cloud_cover_pct >= 30 for item in records),
         "synthetic_observations": sum(
-            row["source"].casefold().startswith("eon synthetic") for row in records
+            item.source.casefold().startswith("eon synthetic") for item in records
         ),
         "method_note": (
             "Metadata screening only. Cloud cover and sensor labels do not replace pixel masks, "

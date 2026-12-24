@@ -43,6 +43,22 @@ def test_temporal_change_signal(observation):
     assert alerts[0]["severity"] == "high"
 
 
+def test_cloud_gate_excludes_low_quality_pair(observation):
+    baseline = observation.model_copy(
+        update={
+            "id": "baseline-cloud",
+            "acquired_at": observation.acquired_at - timedelta(days=30),
+            "nir": .7,
+            "red": .1,
+            "cloud_cover_pct": 10,
+        }
+    )
+    current = observation.model_copy(
+        update={"id": "current-cloud", "nir": .3, "red": .3, "cloud_cover_pct": 80}
+    )
+    assert change_alerts([baseline, current], max_cloud_cover=50) == []
+
+
 def test_site_and_trend_summaries(observation):
     assert site_summaries([observation])[0]["observation_count"] == 1
     assert trends([observation])[0]["sample_count"] == 1
@@ -66,8 +82,12 @@ def test_quality_summary_counts_tiers(observation):
 
 def test_weekly_trends_and_linear_slope(observation):
     second = observation.model_copy(
-        update={"id": "trend-2", "acquired_at": observation.acquired_at + timedelta(days=30),
-                "nir": .4, "red": .2}
+        update={
+            "id": "trend-2",
+            "acquired_at": observation.acquired_at + timedelta(days=30),
+            "nir": .4,
+            "red": .2,
+        }
     )
     weekly = trends([observation, second], index="ndmi", interval="weekly")
     assert len(weekly) == 2
