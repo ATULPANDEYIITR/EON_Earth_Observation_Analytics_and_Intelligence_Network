@@ -1,0 +1,37 @@
+services:
+  eon:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: eon-earth-intelligence:1.0.0
+    container_name: eon-earth-intelligence
+    restart: unless-stopped
+    init: true
+    ports:
+      - "${EON_PORT:-8000}:8000"
+    environment:
+      EON_ENV: ${EON_ENV:-production}
+      EON_HOST: 0.0.0.0
+      EON_PORT: 8000
+      EON_DATA_PATH: /app/.data/observations.json
+      EON_SEED_DEMO_DATA: ${EON_SEED_DEMO_DATA:-true}
+      EON_API_TOKEN: ${EON_API_TOKEN:-}
+      EON_MAX_IMPORT_BYTES: ${EON_MAX_IMPORT_BYTES:-5242880}
+    volumes:
+      - eon-data:/app/.data
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+volumes:
+  eon-data:

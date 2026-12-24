@@ -1,0 +1,5 @@
+# Reproducible local and CI toolchain
+-r requirements.txt
+httpx==0.29.0
+pytest==9.2.0
+ruff==0.17.8
