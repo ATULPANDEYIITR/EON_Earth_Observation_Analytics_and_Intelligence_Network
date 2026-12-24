@@ -59,6 +59,11 @@ def test_csv_export_and_security_headers(tmp_path):
     assert response.status_code == 200
     assert "metadata_quality_score" in response.text.splitlines()[0]
     assert api.get("/api/v1/health").headers["x-content-type-options"] == "nosniff"
+    docs_policy = api.get("/api/docs").headers["content-security-policy"]
+    dashboard_policy = api.get("/").headers["content-security-policy"]
+    assert "https://cdn.jsdelivr.net" in docs_policy
+    assert "'unsafe-inline'" in docs_policy
+    assert "'unsafe-inline'" not in dashboard_policy
 
 
 def test_csv_export_neutralizes_formula_text(tmp_path):

@@ -93,3 +93,26 @@ def test_weekly_trends_and_linear_slope(observation):
     assert len(weekly) == 2
     site = site_summaries([observation, second])[0]
     assert site["ndvi_trend"]["direction"] == "decreasing"
+
+def test_other_index_alert_handles_unavailable_ndvi(observation):
+    baseline = observation.model_copy(
+        update={
+            "id": "ndmi-baseline",
+            "nir": .2,
+            "red": .2,
+            "swir1": .5,
+            "cloud_cover_pct": 5,
+        }
+    )
+    current = observation.model_copy(
+        update={
+            "id": "ndmi-current",
+            "nir": 0,
+            "red": 0,
+            "swir1": .4,
+            "cloud_cover_pct": 5,
+        }
+    )
+    alerts = change_alerts([baseline, current], index="ndmi")
+    assert len(alerts) == 1
+    assert alerts[0]["delta_ndvi"] is None

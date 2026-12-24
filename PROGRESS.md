@@ -24,7 +24,7 @@
 - Run `51504457507` on commit `b343ad6`: Ruff passed; pytest found a quality-summary record-access defect.
 - Run `51504771763` on commit `8c2ad22`: dependency installation, Ruff and compilation passed; pytest reported **28 passed, 1 failed**.
 - The remaining failure exposed a CSV formula-neutralization gap for text cells with leading whitespace. The sanitizer now checks the first non-whitespace character, and the regression test remains enabled.
-- A new push will run the same CI steps, including the Docker image build (which is skipped when pytest fails).
+- The next push-triggered run will re-check lint, compilation, tests and Docker image build.
 
 ## Constraints and deployment notes
 
@@ -37,7 +37,7 @@
 
 ## Pending
 
-- [ ] Confirm the CSV formula-whitespace regression test and full test suite pass in GitHub Actions.
+- [ ] Confirm the CSV formula-whitespace regression test, Swagger/ReDoc CSP behavior and full test suite pass in GitHub Actions.
 - [ ] Confirm the Docker image build completes.
 - [ ] Verify a clean clone and README setup in an environment with GitHub/package registry access.
 - [ ] Publish a release tag when a GitHub tag-object API is available and CI has passed.

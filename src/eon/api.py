@@ -111,7 +111,7 @@ def _parse_bbox(value: str | None) -> tuple[float, float, float, float] | None:
 
 def _csv_safe(value: Any) -> Any:
     """Neutralize spreadsheet formulas in untrusted text without altering numeric values."""
-    if isinstance(value, str) and value.lstrip(" \\t\\r\\n")[:1] in {"=", "+", "-", "@"}:
+    if isinstance(value, str) and value.lstrip()[:1] in {"=", "+", "-", "@"}:
         return "'" + value
     return value
 
@@ -156,9 +156,20 @@ def create_app(
         response.headers.setdefault("X-Frame-Options", "DENY")
         response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
         response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
-        response.headers.setdefault("Content-Security-Policy",
+        policy = (
             "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
-            "connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'")
+            "connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; "
+            "frame-ancestors 'none'"
+        )
+        if request.url.path in {"/api/docs", "/api/redoc"}:
+            policy = (
+                "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+                "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+                "img-src 'self' data: https://fastapi.tiangolo.com; "
+                "connect-src 'self'; font-src 'self' https://cdn.jsdelivr.net; "
+                "object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+            )
+        response.headers.setdefault("Content-Security-Policy", policy)
         if request.url.scheme == "https":
             response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
         return response

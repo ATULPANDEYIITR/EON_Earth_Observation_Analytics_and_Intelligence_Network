@@ -252,8 +252,10 @@ def change_alerts(
                     "current_value": current, "delta": delta,
                     "baseline_ndvi": index_value(before, "ndvi"),
                     "current_ndvi": index_value(after, "ndvi"),
-                    "delta_ndvi": round(
-                        index_value(after, "ndvi") - index_value(before, "ndvi"), 4
+                    "delta_ndvi": (
+                        round(index_value(after, "ndvi") - index_value(before, "ndvi"), 4)
+                        if index_value(after, "ndvi") is not None
+                        and index_value(before, "ndvi") is not None else None
                     ),
                     "severity": "high" if delta <= -.25 and cloud <= 35 else "medium",
                     "max_cloud_cover_pct": cloud,
