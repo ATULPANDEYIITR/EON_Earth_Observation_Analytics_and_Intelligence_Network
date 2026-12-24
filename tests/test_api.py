@@ -77,7 +77,7 @@ def test_csv_export_neutralizes_formula_text(tmp_path):
     assert response.status_code == 201
     exported = api.get("/api/v1/export.csv")
     assert "'=HYPERLINK" in exported.text
-    assert _csv_safe(" \\t=HYPERLINK") == "' \\t=HYPERLINK"
+    assert _csv_safe(" " + chr(9) + "=HYPERLINK") == "'" + " " + chr(9) + "=HYPERLINK"
 
 
 def test_geojson_import(tmp_path):
