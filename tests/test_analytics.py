@@ -1,6 +1,15 @@
 from datetime import timedelta
 
-from src.eon.analytics import change_alerts, enrich_observation, site_summaries, spectral_indices, summarize, trends
+from src.eon.analytics import (
+    change_alerts,
+    enrich_observation,
+    quality_assessment,
+    quality_summary,
+    site_summaries,
+    spectral_indices,
+    summarize,
+    trends,
+)
 
 
 def test_spectral_indices(observation):
@@ -20,7 +29,14 @@ def test_summary_handles_empty_records():
 
 
 def test_temporal_change_signal(observation):
-    baseline = observation.model_copy(update={"id": "baseline", "acquired_at": observation.acquired_at - timedelta(days=30), "nir": .7, "red": .1})
+    baseline = observation.model_copy(
+        update={
+            "id": "baseline",
+            "acquired_at": observation.acquired_at - timedelta(days=30),
+            "nir": .7,
+            "red": .1,
+        }
+    )
     current = observation.model_copy(update={"id": "current", "nir": .35, "red": .25})
     alerts = change_alerts([current, baseline])
     assert len(alerts) == 1
@@ -30,3 +46,30 @@ def test_temporal_change_signal(observation):
 def test_site_and_trend_summaries(observation):
     assert site_summaries([observation])[0]["observation_count"] == 1
     assert trends([observation])[0]["sample_count"] == 1
+
+
+def test_quality_assessment_flags_cloud_and_synthetic_provenance(observation):
+    item = observation.model_copy(
+        update={"cloud_cover_pct": 65, "source": "EON synthetic test"}
+    )
+    quality = quality_assessment(item)
+    assert quality["quality_tier"] == "review"
+    assert "very_high_cloud_cover" in quality["quality_flags"]
+    assert "synthetic_demonstration" in quality["quality_flags"]
+
+
+def test_quality_summary_counts_tiers(observation):
+    result = quality_summary([observation])
+    assert result["observation_count"] == 1
+    assert sum(result["quality_tiers"].values()) == 1
+
+
+def test_weekly_trends_and_linear_slope(observation):
+    second = observation.model_copy(
+        update={"id": "trend-2", "acquired_at": observation.acquired_at + timedelta(days=30),
+                "nir": .4, "red": .2}
+    )
+    weekly = trends([observation, second], index="ndmi", interval="weekly")
+    assert len(weekly) == 2
+    site = site_summaries([observation, second])[0]
+    assert site["ndvi_trend"]["direction"] == "decreasing"

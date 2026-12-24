@@ -1,6 +1,6 @@
 """Synthetic, deterministic observations used only for first-run exploration."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from .models import Observation
 
@@ -24,10 +24,11 @@ def demo_observations() -> list[Observation]:
         Observation(
             id=f"demo-{index:03d}", site_id=site_id, site_name=site_name,
             region=region, sensor=sensor,
-            acquired_at=datetime.fromisoformat(f"{acquired}T10:30:00+00:00").astimezone(timezone.utc),
+            acquired_at=datetime.fromisoformat(f"{acquired}T10:30:00+00:00").astimezone(UTC),
             lat=lat, lon=lon, red=red, nir=nir, swir1=swir,
             blue=round(red * .55, 4), cloud_cover_pct=cloud,
             source="EON synthetic demonstration dataset",
         )
-        for index, (site_id, site_name, region, sensor, lat, lon, acquired, red, nir, swir, cloud) in enumerate(rows, start=1)
+        for index, (site_id, site_name, region, sensor, lat, lon, acquired, red, nir, swir, cloud)
+        in enumerate(rows, start=1)
     ]

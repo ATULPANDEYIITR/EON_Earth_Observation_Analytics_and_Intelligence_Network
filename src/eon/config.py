@@ -10,11 +10,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
 def _load_dotenv(path: Path) -> None:
-    """Load simple KEY=VALUE settings without executing shell syntax.
-
-    Existing process environment always wins. Variable expansion and command
-    substitution are intentionally unsupported.
-    """
+    """Load simple KEY=VALUE settings without executing shell syntax."""
     try:
         lines = path.read_text(encoding="utf-8").splitlines()
     except FileNotFoundError:
@@ -50,7 +46,7 @@ class Settings:
     max_import_bytes: int
 
     @classmethod
-    def from_environment(cls) -> "Settings":
+    def from_environment(cls) -> Settings:
         _load_dotenv(PROJECT_ROOT / ".env")
         raw_limit = os.getenv("EON_MAX_IMPORT_BYTES", str(5 * 1024 * 1024))
         try:
@@ -59,7 +55,9 @@ class Settings:
             raise ValueError("EON_MAX_IMPORT_BYTES must be an integer") from exc
         if not 1_024 <= max_import_bytes <= 50 * 1024 * 1024:
             raise ValueError("EON_MAX_IMPORT_BYTES must be between 1024 and 52428800")
-        configured_path = os.getenv("EON_DATA_PATH", str(PROJECT_ROOT / ".data" / "observations.json"))
+        configured_path = os.getenv(
+            "EON_DATA_PATH", str(PROJECT_ROOT / ".data" / "observations.json")
+        )
         token = os.getenv("EON_API_TOKEN") or None
         if token is not None and len(token) < 24:
             raise ValueError("EON_API_TOKEN must contain at least 24 characters")

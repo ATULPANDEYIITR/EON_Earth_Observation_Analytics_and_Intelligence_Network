@@ -5,9 +5,9 @@ from __future__ import annotations
 import json
 import os
 import tempfile
+from collections.abc import Iterable
 from pathlib import Path
 from threading import RLock
-from typing import Iterable
 
 from .demo import demo_observations
 from .models import Observation
@@ -35,14 +35,19 @@ class ObservationStore:
         try:
             raw = json.loads(self.path.read_text(encoding="utf-8"))
             if not isinstance(raw, list):
-                raise ValueError("data file root must be a JSON array")
+                raise TypeError("data file root must be a JSON array")
             return [Observation.model_validate(row) for row in raw]
-        except (OSError, json.JSONDecodeError, ValueError) as exc:
+        except (OSError, json.JSONDecodeError, ValueError, TypeError) as exc:
             raise RuntimeError(f"Unable to load observation data from {self.path}: {exc}") from exc
 
     def _write(self) -> None:
-        payload = json.dumps([item.model_dump(mode="json") for item in self._items], indent=2, ensure_ascii=False)
-        file_descriptor, temporary_name = tempfile.mkstemp(prefix=".eon-", suffix=".tmp", dir=self.path.parent)
+        payload = json.dumps(
+            [item.model_dump(mode="json") for item in self._items],
+            indent=2, ensure_ascii=False,
+        )
+        file_descriptor, temporary_name = tempfile.mkstemp(
+            prefix=".eon-", suffix=".tmp", dir=self.path.parent
+        )
         try:
             with os.fdopen(file_descriptor, "w", encoding="utf-8") as handle:
                 handle.write(payload)

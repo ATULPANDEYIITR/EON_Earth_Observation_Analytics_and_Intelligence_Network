@@ -1,5 +1,6 @@
 import json
 
+import pytest
 from fastapi.testclient import TestClient
 
 from src.eon.api import create_app
@@ -17,15 +18,21 @@ def record(record_id="import-001"):
 
 
 def client(tmp_path, **kwargs):
-    return TestClient(create_app(tmp_path / "data.json", api_token=kwargs.get("token", TOKEN),
-                                 seed_demo_data=kwargs.get("seed", False),
-                                 max_import_bytes=kwargs.get("limit", 1024 * 1024)))
+    return TestClient(create_app(
+        tmp_path / "data.json",
+        api_token=kwargs.get("token", TOKEN),
+        seed_demo_data=kwargs.get("seed", False),
+        max_import_bytes=kwargs.get("limit", 1024 * 1024),
+    ))
 
 
 def test_write_authentication(tmp_path):
     api = client(tmp_path)
     assert api.post("/api/v1/observations", json=record()).status_code == 401
-    response = api.post("/api/v1/observations", json=record(), headers={"Authorization": f"Bearer {TOKEN}"})
+    response = api.post(
+        "/api/v1/observations", json=record(),
+        headers={"Authorization": f"Bearer {TOKEN}"},
+    )
     assert response.status_code == 201
 
 
@@ -49,15 +56,72 @@ def test_invalid_and_oversized_imports(tmp_path):
 def test_csv_export_and_security_headers(tmp_path):
     api = client(tmp_path, seed=True)
     response = api.get("/api/v1/export.csv")
-    assert response.status_code == 200 and "ndvi" in response.text.splitlines()[0]
+    assert response.status_code == 200
+    assert "metadata_quality_score" in response.text.splitlines()[0]
     assert api.get("/api/v1/health").headers["x-content-type-options"] == "nosniff"
 
 
 def test_geojson_import(tmp_path):
     api = client(tmp_path)
-    feature = {"type":"FeatureCollection","features":[{"type":"Feature",
-        "geometry":{"type":"Point","coordinates":[88.36,22.57]},
-        "properties":{k:v for k,v in record("geo-001").items() if k not in {"lat","lon"}}}]}
-    response = api.post("/api/v1/observations/import", json=feature,
-                        headers={"Authorization":f"Bearer {TOKEN}"})
+    feature = {
+        "type": "FeatureCollection",
+        "features": [{
+            "type": "Feature",
+            "geometry": {"type": "Point", "coordinates": [88.36, 22.57]},
+            "properties": {
+                key: value for key, value in record("geo-001").items()
+                if key not in {"lat", "lon"}
+            },
+        }],
+    }
+    response = api.post(
+        "/api/v1/observations/import", json=feature,
+        headers={"Authorization": f"Bearer {TOKEN}"},
+    )
     assert response.status_code == 201
+
+
+def test_geojson_export_and_quality_endpoint(tmp_path):
+    api = client(tmp_path, seed=True)
+    export = api.get("/api/v1/export.geojson").json()
+    assert export["type"] == "FeatureCollection"
+    assert len(export["features"]) == 12
+    assert export["features"][0]["geometry"]["type"] == "Point"
+    quality = api.get("/api/v1/analytics/quality").json()
+    assert quality["observation_count"] == 12
+    assert sum(quality["quality_tiers"].values()) == 12
+
+
+def test_bbox_index_and_quality_filters(tmp_path):
+    api = client(tmp_path, seed=True)
+    response = api.get(
+        "/api/v1/observations",
+        params={"bbox": "88,21,90,23", "index": "ndvi", "min_index": .3,
+                "max_cloud_cover": 20, "min_quality_score": 80},
+    )
+    assert response.status_code == 200
+    assert response.json()["total"] == 3
+    assert all(item["site_id"] == "SUND-01" for item in response.json()["items"])
+
+
+def test_weekly_ndmi_trend_endpoint(tmp_path):
+    api = client(tmp_path, seed=True)
+    response = api.get(
+        "/api/v1/analytics/trends",
+        params={"site_id": "SUND-01", "index": "ndmi", "interval": "weekly"},
+    )
+    assert response.status_code == 200
+    assert len(response.json()) == 3
+    assert response.json()[0]["index"] == "NDMI"
+
+
+def test_bbox_rejects_reversed_bounds(tmp_path):
+    api = client(tmp_path, seed=True)
+    assert api.get("/api/v1/observations", params={"bbox": "90,23,88,21"}).status_code == 422
+
+
+def test_production_requires_write_token(tmp_path, monkeypatch):
+    monkeypatch.setenv("EON_ENV", "production")
+    monkeypatch.delenv("EON_API_TOKEN", raising=False)
+    with pytest.raises(ValueError, match="EON_API_TOKEN is required"):
+        create_app(tmp_path / "data.json", seed_demo_data=False)
