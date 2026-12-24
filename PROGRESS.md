@@ -37,9 +37,9 @@
 
 ## Pending
 
-- [ ] Confirm the corrected CSV normalization/sanitizer tests, Swagger/ReDoc CSP behavior and full test suite pass in GitHub Actions.
-- [ ] Confirm the Docker image build completes.
-- [ ] Verify a clean clone and README setup in an environment with GitHub/package registry access.
+- [x] Confirm the corrected CSV normalization/sanitizer tests, Swagger/ReDoc CSP behavior and full test suite pass in GitHub Actions.
+- [x] Confirm the Docker image build completes in CI.
+- [ ] Run the README setup against a fresh clone. GitHub Actions successfully performed a clean checkout and built the container, but it did not execute every README setup command verbatim.
 - [ ] Publish a release tag when a GitHub tag-object API is available and CI has passed.
 
 ## Architecture decisions
