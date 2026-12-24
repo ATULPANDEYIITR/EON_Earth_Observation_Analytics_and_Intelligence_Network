@@ -3,53 +3,49 @@
 **Session date:** 2026-12-24  
 **Target branch:** `main`  
 **Original commit:** `4f5379b882b9e2df5b7396f80b1ca52466f8a8a7`  
-**Implementation commit:** `41c07b7539b2a514b25b825a5fd5a8d3002a6b2d`
+**Latest feature commit before this docs/security update:** `8c2ad221cb2bf88e32beddc4fc6c0dd8e031c172`
 
-## Completed in this run
+## Completed
 
-- [x] Confirmed repository metadata and `admin`, `maintain`, `pull`, and `push` permissions for the connected account.
-- [x] Confirmed default branch `main`, unprotected status, public visibility, and absence of existing issues, pull requests, and releases.
-- [x] Inspected all eight original tracked paths, recent commits, branches, workflows, issues, pull requests, and release state.
-- [x] Created `backup-before-agent` branch at the original default-branch commit. It remains at `4f5379b`.
-- [x] Confirmed initial baseline: the placeholder pytest test passes; the original entry point has no working application.
-- [x] Built a FastAPI backend, strict observation models, atomic local JSON store, clearly labelled synthetic sample records, spectral analytics, temporal change screening, import/export adapters, and versioned endpoints.
-- [x] Built a responsive dark command-centre dashboard with overview metrics, geographic site footprint, observation-site register, screening feed, and file-ingestion/export workflow.
-- [x] Added focused model, analytics, repository, dashboard, and API tests. The pushed tree contains 19 test cases. The fuller local worktree test run completed with 28 passed before the final API/test transfer review.
-- [x] Added pinned production and development dependencies, GitHub Actions CI, non-root Docker image, hardened Compose deployment, environment template, Makefile, API guide, data dictionary, plan, changelog, and continuity notes.
-- [x] Passed local Python compilation, JavaScript syntax validation, YAML parsing, `git diff --check`, and a common-secret-pattern audit.
-- [x] Started the local Uvicorn server and verified dashboard, health, analytics summary, and OpenAPI endpoints returned HTTP 200; verified security response headers.
-- [x] Reviewed content-security-policy compatibility, bearer-token write protection, and bounded streaming import reads.
-- [x] Fast-forward pushed implementation commit `41c07b7` directly to `main` using the original tip as the expected SHA. No force-push or history rewrite was used.
-- [x] Verified `main` points to `41c07b7` and the `backup-before-agent` branch still points to the original starter commit.
+- [x] Confirmed admin/maintain/push access, public repository, unprotected `main`, and no pre-existing issues, pull requests or releases.
+- [x] Inspected all original paths, README, source, tests, workflows, recent commits and branch metadata.
+- [x] Created `backup-before-agent` branch at original tip `4f5379b`; backup branch remains unchanged.
+- [x] Replaced the placeholder entry point with FastAPI, strict Pydantic observation models, atomic JSON persistence and explicitly synthetic first-run observations.
+- [x] Implemented NDVI, NDMI and NDBI, site summaries, daily/weekly/monthly trends, per-site linear trend direction and cloud-gated change screening.
+- [x] Added metadata-quality tiers/flags and an aggregate quality API.
+- [x] Added WGS 84 bounding-box/index/quality filters, site profiles, GeoJSON export and formula-neutralized CSV export.
+- [x] Added production-mode startup enforcement for bearer-token write protection.
+- [x] Built the analyst dashboard with coordinate plotting, site/region filters, trend visualization, quality distribution, change queue and ingestion/export.
+- [x] Added expanded unit and API tests, CI, Docker, Compose, environment template and operational documentation.
+- [x] Pushed directly to `main` with fast-forward updates only. Latest feature commit before docs alignment: `8c2ad22`.
 
-## External verification status
+## CI observations
 
-- GitHub Actions workflow `CI` is enabled. The push-triggered run is queued:
-  - Run: https://github.com/ATULPANDEYIITR/EON_Earth_Observation_Analytics_and_Intelligence_Network/actions/runs/51503898752
-  - Commit: `41c07b7539b2a514b25b825a5fd5a8d3002a6b2d`
-  - Last observed status: `queued`; no conclusion is available yet.
-- The workflow checks dependency installation, Ruff, Python compilation, pytest, and Docker image build.
+- Run `51504457507` on commit `b343ad6`: Ruff passed; pytest found a quality-summary record-access defect.
+- Run `51504771763` on commit `8c2ad22`: dependency installation, Ruff and compilation passed; pytest reported **28 passed, 1 failed**.
+- The remaining failure exposed a CSV formula-neutralization gap for text cells with leading whitespace. The sanitizer now checks the first non-whitespace character, and the regression test remains enabled.
+- A new push will run the same CI steps, including the Docker image build (which is skipped when pytest fails).
 
-## Constraints encountered
+## Constraints and deployment notes
 
-- The container runtime cannot resolve `github.com`, so a fresh command-line clone and package-registry install cannot run. The original starter tree and implementation were reconstructed and written through the authenticated GitHub Git-data API.
-- Local validation used preinstalled FastAPI 0.128.2, Uvicorn 0.48.0, HTTPX 0.28.1, and pytest 9.0.2. Newer versions are pinned in the repository but could not be installed locally due unavailable outbound package access.
-- Docker and Ruff are not installed in the local runtime. Their checks are configured in GitHub Actions and await the queued run.
-- The available GitHub connector supports branch creation and Git object/commit/ref updates but does not expose tag-object creation. The backup branch exists; the requested `backup-before-agent` tag could not be created.
-- No deployment provider or deployment credentials were configured. The application was smoke-tested locally; no public live deployment is claimed.
+- The local container cannot resolve `github.com`; fresh command-line clone and package-registry installation are unavailable. Source was inspected and transferred using authenticated GitHub Git-data APIs.
+- Local environment lacks Docker and Ruff. GitHub Actions is the source of truth for pinned dependency installation, lint, test, compilation and Docker checks.
+- The first local test run used preinstalled dependencies rather than the exact pinned CI versions.
+- Docker Compose runs in production mode and requires a strong `EON_API_TOKEN` in the `.env` file.
+- No deployment provider or deployment credentials were configured. A public live URL is not claimed.
+- The GitHub connector exposes branch and commit/ref updates but not tag-object creation. The backup branch exists; the requested `backup-before-agent` tag has not been created.
 
-## Pending verification and next steps
+## Pending
 
-- [x] Commit and fast-forward-push the implementation to `main`.
-- [ ] Inspect the GitHub Actions run, including dependency installation, Ruff, tests, compilation, and Docker build.
-- [ ] Fix any CI failure without weakening tests.
-- [ ] Perform a clean-clone README verification in an environment with GitHub and package-registry network access.
-- [ ] Create and push a release tag when a tag-object API is available and the workflow is verified.
+- [ ] Confirm the CSV formula-whitespace regression test and full test suite pass in GitHub Actions.
+- [ ] Confirm the Docker image build completes.
+- [ ] Verify a clean clone and README setup in an environment with GitHub/package registry access.
+- [ ] Publish a release tag when a GitHub tag-object API is available and CI has passed.
 
-## Architectural decisions
+## Architecture decisions
 
-- Python 3.11+ / FastAPI; no frontend build chain, third-party browser runtime, or paid hosted service.
-- JSON, CSV, and GeoJSON Point imports; reflectance values remain in their supplied units and are never silently rescaled.
-- Optional bearer-token write access; production network exposure requires authentication and TLS.
-- JSON persistence is explicitly single-process; multi-replica deployment requires a transactional database adapter.
-- Demo values are synthetic and marked with provenance in every seeded record. Change signals are review-prioritization heuristics, not verified environmental incidents.
+- Python 3.11+ / FastAPI; lightweight static browser UI with no frontend build chain.
+- JSON, CSV and GeoJSON Point import; reflectance values remain in supplied unit fractions and are never silently rescaled.
+- Metadata QA is a transparent heuristic, not a calibrated pixel QA product.
+- Change signals are review-prioritization heuristics, not verified incidents.
+- JSON persistence is single-process; horizontal scaling requires a transactional database adapter.

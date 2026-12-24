@@ -2,52 +2,57 @@
 
 ## Product definition
 
-Deliver a self-hosted Earth-observation analytics workspace that accepts prepared, point-level satellite reflectance observations and provides transparent spectral-index calculations, site/regional summaries, time-series analysis, and candidate change signals. The project does not claim to provide satellite-provider connectivity, image processing, atmospheric correction, or verified incident detection.
+Deliver a self-hosted Earth-observation analytics workspace that accepts prepared, point-level satellite reflectance observations and provides transparent spectral-index calculations, quality-aware site/regional summaries, time-series analysis, and candidate change signals. EON does not claim satellite-provider connectivity, source-raster processing, atmospheric correction, or verified incident detection.
 
 ## Definition of done
 
 - [x] Preserve the starter repository state before modifications (backup branch created at the original tip).
 - [x] Record the initial repository inventory, history, issues, pull requests, and test baseline.
 - [x] Define a maintainable Python/FastAPI application architecture and isolated test construction.
-- [x] Add strict observation validation for coordinates, timestamps, finite reflectance, cloud cover, and unexpected fields.
-- [x] Implement deterministic NDVI, NDMI, and NDBI calculations with zero-denominator handling.
-- [x] Implement regional/site summaries, time series, and explainable NDVI change-screening rules.
-- [x] Implement JSON, GeoJSON Point FeatureCollection, and CSV ingestion with batch validation and duplicate handling.
-- [x] Implement bounded imports, optional write-token authentication, response security headers, and safe persistence behavior.
-- [x] Deliver a responsive, accessible dashboard with overview, catalogue, intelligence, and ingestion views.
-- [x] Add focused unit, repository, and API integration tests.
-- [x] Add reproducible local setup, configuration reference, API documentation, Docker deployment, and CI workflow.
+- [x] Add strict observation validation for coordinates, timestamps, finite reflectance, cloud cover and unexpected fields.
+- [x] Implement deterministic NDVI, NDMI and NDBI calculations with zero-denominator handling.
+- [x] Implement daily, weekly and monthly index trends plus per-site descriptive slope and R².
+- [x] Implement metadata-quality screening, quality flags and quality distribution.
+- [x] Implement site/regional summaries and cloud-gated, multi-index change screening.
+- [x] Implement JSON, GeoJSON Point FeatureCollection and CSV ingestion with batch validation and duplicate handling.
+- [x] Implement bounded imports, production-required write-token authentication, response security headers and safe persistence.
+- [x] Add WGS 84 bounding-box, index-range and quality-score catalogue filters.
+- [x] Add CSV and GeoJSON export, including spreadsheet-formula neutralization in CSV text.
+- [x] Deliver a responsive, accessible dashboard with coordinate plot, filters, trend chart, quality distribution and ingestion/export controls.
+- [x] Add focused unit, repository and API integration tests.
+- [x] Add reproducible local setup, configuration reference, API documentation, Docker deployment and CI workflow.
 - [x] Add changelog and continuity log.
-- [ ] Verify installation and test execution on GitHub Actions after push.
-- [ ] Build and smoke-test a fresh clone from the README in an environment with GitHub and package-registry network access.
-- [ ] Create and push a release tag using an available GitHub tag-object API.
+- [ ] Verify the latest GitHub Actions run, including Ruff, compilation, tests and Docker build.
+- [ ] Build and smoke-test a clean clone following only the README.
+- [ ] Create and push a release tag using an available GitHub tag-object API after CI verification.
 
 ## Prioritized milestones
 
 ### M0 — Preserve and understand (complete)
 
-Read the complete eight-path starter tree, README, source, requirements, tests, recent commits, branch metadata, issues, pull requests, and release state. The baseline had two commits, a single unprotected `main` branch, a no-op entry point, no runtime dependencies, and one placeholder test.
+Read the original eight-path starter tree, README, source, requirements, tests, recent commits, branch metadata, issues, pull requests and release state. The baseline had two commits, one unprotected `main` branch, a no-op entry point, no runtime dependencies and one placeholder test.
 
 ### M1 — Core data and analytics (complete)
 
-Implement the typed observation contract, deterministic demonstration records, atomic JSON repository, normalized-difference indices, site summaries, temporal trends, and NDVI change screening.
+Implement the typed observation contract, deterministic synthetic records, atomic JSON repository, normalized-difference indices, metadata-quality screen, site summaries, multi-interval temporal trends and cloud-gated change screening.
 
 ### M2 — API and ingestion (complete)
 
-Implement a versioned FastAPI API, JSON/GeoJSON/CSV parsing, validation, duplicate rules, pagination/filters, CSV export, optional bearer auth, and HTTP security headers.
+Implement a versioned FastAPI API, JSON/GeoJSON/CSV parsing, validation, duplicate rules, date/region/sensor/spatial/index/quality filters, pagination, CSV/GeoJSON export, optional development auth and mandatory production write auth.
 
-### M3 — User experience (complete)
+### M3 — Analyst experience (complete)
 
-Implement a responsive command-center interface with overview metrics, geographic plot, screening feed, trend visualization, regional footprint, catalogue, filtering, ingestion workflow, accessible controls, and error/loading feedback.
+Implement a responsive command-centre dashboard with coordinate distribution, overview metrics, site/region search, quality profile, interactive site/index/interval time series, screening feed, and ingestion/export controls.
 
-### M4 — Quality, operations, and documentation (complete in repository; external verification pending)
+### M4 — Quality, operations and documentation (repository complete; external verification pending)
 
-Add unit/integration tests, pinned dependencies, GitHub Actions CI, a non-root hardened Docker image, persistent Compose volume, health check, configuration example, README, API guide, changelog, and progress log. Confirm external CI and clean-clone behavior after the GitHub update.
+Add focused tests, Ruff, compilation and Docker checks in GitHub Actions, non-root hardened image, production Compose mode, persistent volume, health check, environment template, README, API guide, data dictionary, changelog and progress log. Resolve any CI failure and perform a clean-clone verification.
 
 ## Decisions and non-goals
 
-- Keep the starter repository's Python purpose; avoid an unrelated framework or paid hosted service.
-- Keep the first deployment single-node and dependency-light. The JSON repository is atomic and thread-safe inside one process; it is not presented as multi-process transactional storage.
-- Make synthetic sample data explicit and reproducible. It is only for product exploration.
+- Keep the Python/FastAPI purpose and avoid paid hosted services or unrelated frameworks.
+- Keep first deployment single-node. JSON persistence is atomic and thread-safe within one process; it is not presented as multi-process transactional storage.
+- Keep synthetic data explicit and reproducible.
+- Quality scores and change signals are analyst triage heuristics, not pixel-level QA, causal attribution or verified environmental incidents.
 - Do not add a license because the starter repository had none.
-- Do not claim a live deployment or CI success without an observed result.
+- Do not claim a live deployment, CI success or release until the result is observed.

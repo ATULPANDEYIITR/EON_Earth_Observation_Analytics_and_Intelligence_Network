@@ -111,7 +111,7 @@ def _parse_bbox(value: str | None) -> tuple[float, float, float, float] | None:
 
 def _csv_safe(value: Any) -> Any:
     """Neutralize spreadsheet formulas in untrusted text without altering numeric values."""
-    if isinstance(value, str) and value.startswith(("=", "+", "-", "@", "\t", "\r")):
+    if isinstance(value, str) and value.lstrip(" \\t\\r\\n")[:1] in {"=", "+", "-", "@"}:
         return "'" + value
     return value
 

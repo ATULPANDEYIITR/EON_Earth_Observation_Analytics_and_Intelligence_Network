@@ -3,14 +3,14 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: eon-earth-intelligence:1.0.0
+    image: eon-earth-intelligence:1.1.0
     container_name: eon-earth-intelligence
     restart: unless-stopped
     init: true
     ports:
       - "${EON_PORT:-8000}:8000"
     environment:
-      EON_ENV: ${EON_ENV:-production}
+      EON_ENV: production
       EON_HOST: 0.0.0.0
       EON_PORT: 8000
       EON_DATA_PATH: /app/.data/observations.json
