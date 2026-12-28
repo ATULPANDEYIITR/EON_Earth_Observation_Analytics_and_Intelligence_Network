@@ -196,3 +196,48 @@ def test_audit_events_can_be_filtered_and_paginated(tmp_path):
     assert response.status_code == 200
     assert len(response.json()["items"]) == 1
     assert response.json()["items"][0]["resource_id"] == "audit-filter-1"
+
+
+
+def test_corrupt_audit_log_blocks_all_observation_mutations(tmp_path):
+    api = client(tmp_path)
+    headers = {"Authorization": f"Bearer {TOKEN}"}
+
+    existing = api.post(
+        "/api/v1/observations",
+        json=record("audit-existing"),
+        headers=headers,
+    )
+    assert existing.status_code == 201
+
+    audit_path = tmp_path / "audit.jsonl"
+    event = json.loads(audit_path.read_text(encoding="utf-8").splitlines()[0])
+    event["resource_id"] = "tampered-resource"
+    audit_path.write_text(json.dumps(event) + "\n", encoding="utf-8")
+
+    verification = api.get("/api/v1/audit/verify", headers=headers).json()
+    assert verification["valid"] is False
+
+    create_response = api.post(
+        "/api/v1/observations",
+        json=record("blocked-create"),
+        headers=headers,
+    )
+    assert create_response.status_code == 503
+    assert "no observation write was attempted" in create_response.json()["detail"]
+    assert api.get("/api/v1/observations/blocked-create").status_code == 404
+
+    import_response = api.post(
+        "/api/v1/observations/import",
+        json=[record("blocked-import")],
+        headers=headers,
+    )
+    assert import_response.status_code == 503
+    assert api.get("/api/v1/observations/blocked-import").status_code == 404
+
+    delete_response = api.delete(
+        "/api/v1/observations/audit-existing",
+        headers=headers,
+    )
+    assert delete_response.status_code == 503
+    assert api.get("/api/v1/observations/audit-existing").status_code == 200

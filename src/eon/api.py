@@ -179,6 +179,17 @@ def create_app(
             response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
         return response
 
+    def ensure_audit_integrity() -> None:
+        verification = audit_log.verify()
+        if not verification["valid"]:
+            raise HTTPException(
+                status_code=503,
+                detail=(
+                    "Audit log integrity check failed; no observation write was attempted. "
+                    "Use /api/v1/audit/verify and preserve the original log."
+                ),
+            )
+
     def record_audit(action: str, resource_type: str, resource_id: str,
                      details: dict[str, Any] | None = None) -> None:
         actor = "configured-bearer" if token is not None else "local-development"
@@ -320,6 +331,7 @@ def create_app(
     @app.post("/api/v1/observations", status_code=201, tags=["observations"])
     def create_observation(observation: ObservationCreate, authorization: str | None = Header(default=None)):
         _authorize(token, authorization)
+        ensure_audit_integrity()
         _created, skipped = store.add_many([observation])
         if skipped:
             raise HTTPException(409, "An observation with this ID already exists")
@@ -330,6 +342,7 @@ def create_app(
               tags=["ingestion"])
     async def import_observations(request: Request, authorization: str | None = Header(default=None)):
         _authorize(token, authorization)
+        ensure_audit_integrity()
         declared = request.headers.get("content-length")
         if declared:
             try:
@@ -367,6 +380,7 @@ def create_app(
     @app.delete("/api/v1/observations/{observation_id}", status_code=204, tags=["observations"])
     def delete_observation(observation_id: str, authorization: str | None = Header(default=None)):
         _authorize(token, authorization)
+        ensure_audit_integrity()
         if not store.delete(observation_id):
             raise HTTPException(404, "Observation not found")
         record_audit("observation.deleted", "observation", observation_id)
