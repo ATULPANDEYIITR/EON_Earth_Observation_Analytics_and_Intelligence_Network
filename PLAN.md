@@ -22,6 +22,7 @@ Deliver a self-hosted Earth-observation analytics workspace that accepts prepare
 - [x] Add focused unit, repository and API integration tests.
 - [x] Add reproducible local setup, configuration reference, API documentation, Docker deployment and CI workflow.
 - [x] Add changelog and continuity log.
+- [x] Add an append-only, hash-chained audit log for successful create/import/delete operations, with paginated events, verification and tamper-detection tests.
 - [ ] Verify the latest GitHub Actions run, including Ruff, compilation, tests and Docker build.
 - [ ] Build and smoke-test a clean clone following only the README.
 - [ ] Create and push a release tag using an available GitHub tag-object API after CI verification.
@@ -48,6 +49,10 @@ Implement a responsive command-centre dashboard with coordinate distribution, ov
 
 Add focused tests, Ruff, compilation and Docker checks in GitHub Actions, non-root hardened image, production Compose mode, persistent volume, health check, environment template, README, API guide, data dictionary, changelog and progress log. Resolve any CI failure and perform a clean-clone verification.
 
+### M5 — Auditability and accountable data changes (implementation pushed; CI validation pending)
+
+Add a standalone JSONL audit adapter alongside the observation repository. Record successful create, import and delete operations without storing request bodies or credentials. Expose authenticated event listing and chain verification, test persistence and tamper detection, and document backup/recovery boundaries. The audit writer and JSON store remain single-process adapters; this milestone does not claim atomic transactions across both files.
+
 ## Decisions and non-goals
 
 - Keep the Python/FastAPI purpose and avoid paid hosted services or unrelated frameworks.
@@ -56,3 +61,8 @@ Add focused tests, Ruff, compilation and Docker checks in GitHub Actions, non-ro
 - Quality scores and change signals are analyst triage heuristics, not pixel-level QA, causal attribution or verified environmental incidents.
 - Do not add a license because the starter repository had none.
 - Do not claim a live deployment, CI success or release until the result is observed.
+
+
+## Next development priorities
+
+See [docs/ROADMAP_NEXT.md](docs/ROADMAP_NEXT.md) for the next engineering sequence: transactional Postgres/PostGIS persistence, dataset provenance, geospatial raster/STAC workflows, asynchronous processing, stronger identity and key management, observability, backup recovery, and scale testing. These are planned extensions, not currently delivered capabilities.

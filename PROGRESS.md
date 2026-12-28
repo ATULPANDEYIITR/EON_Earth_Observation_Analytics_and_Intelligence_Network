@@ -1,9 +1,10 @@
 # EON implementation progress
 
-**Session date:** 2026-12-24  
-**Target branch:** `main`  
+**Session date:** 2026-12-28  
+**Target branch:** `feat/eon-audit-trail-20261228`  
 **Original commit:** `4f5379b882b9e2df5b7396f80b1ca52466f8a8a7`  
-**Latest feature commit before this docs/security update:** `8c2ad221cb2bf88e32beddc4fc6c0dd8e031c172`
+**Prior main tip:** `0c97208738ec8cb23e166896c1203ea19f2ce174`  
+**Audit feature commit:** `19da6a5cc6ba79d2fb4858c66b670da902087924`
 
 ## Completed
 
@@ -17,7 +18,17 @@
 - [x] Added production-mode startup enforcement for bearer-token write protection.
 - [x] Built the analyst dashboard with coordinate plotting, site/region filters, trend visualization, quality distribution, change queue and ingestion/export.
 - [x] Added expanded unit and API tests, CI, Docker, Compose, environment template and operational documentation.
-- [x] Pushed directly to `main` with fast-forward updates only. Latest feature commit before docs alignment: `8c2ad22`.
+- [x] Existing EON 1.1 implementation was pushed to `main` with fast-forward updates; its latest verified CI run is recorded below.
+- [x] Created a separate audit development branch from the verified `main` tip; added a hash-chained audit log, protected audit read endpoints, write-event integration and unit/API tests in commit `19da6a5`.
+
+## Audit milestone (2026-12-28)
+
+- [x] Added `src/eon/audit.py` with append-only JSONL events, SHA-256 chaining, fsync, persistence and verification.
+- [x] Integrated audit events after successful single-record creation, import batches and deletion.
+- [x] Added `GET /api/v1/audit/events` with action filtering and bounded pagination.
+- [x] Added `GET /api/v1/audit/verify` and bearer-token enforcement when configured.
+- [x] Added tests for hash chaining, persistence, tampering, API authorization, filtering and pagination.
+- [ ] Await CI validation of the audit feature branch. Tests have been added but have not yet been executed in this session.
 
 ## CI observations
 
@@ -40,6 +51,7 @@
 - [x] Confirm the corrected CSV normalization/sanitizer tests, Swagger/ReDoc CSP behavior and full test suite pass in GitHub Actions.
 - [x] Confirm the Docker image build completes in CI.
 - [ ] Run the README setup against a fresh clone. GitHub Actions successfully performed a clean checkout and built the container, but it did not execute every README setup command verbatim.
+- [ ] Validate audit feature branch in GitHub Actions and address any failures.
 - [ ] Publish a release tag when a GitHub tag-object API is available and CI has passed.
 
 ## Architecture decisions
