@@ -2,6 +2,23 @@
 
 All notable changes to EON are recorded here.
 
+## [Unreleased]
+
+### Added
+
+- Append-only JSONL audit history for successful observation creation, batch import and deletion.
+- SHA-256 hash chaining and an integrity-verification endpoint.
+- Authenticated, filterable and paginated audit event API.
+- Audit persistence, integrity, tamper-detection, API authorization and fail-closed mutation tests.
+- Preflight integrity checks that reject create/import/delete when the existing audit chain is already corrupt.
+- Operations guidance for audit review, backup consistency and integrity failures.
+
+### Notes
+
+- Audit events store metadata and aggregate import counts, not bearer tokens or full observation payloads.
+- Hash chaining detects changes but does not provide external immutability or a digital signature.
+- Audit and observation persistence are separate single-process files, not a cross-file transaction.
+
 ## [1.1.0] - 2026-12-24
 
 ### Added

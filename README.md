@@ -1,6 +1,6 @@
 # EON — Earth Observation Analytics & Intelligence Network
 
-EON is a self-hosted analyst workspace for prepared satellite-derived observations. It combines a responsive command-centre dashboard, validated point-observation catalogue, spectral analytics, metadata quality screening, temporal trend analysis, candidate change signals, and interoperable geospatial import/export.
+EON is a self-hosted analyst workspace for prepared satellite-derived observations. It combines a responsive command-centre dashboard, validated point-observation catalogue, spectral analytics, metadata quality screening, temporal trend analysis, candidate change signals, interoperable geospatial import/export, and a verifiable audit history.
 
 > **Data provenance:** first-run records are synthetic demonstrations, not live satellite scenes or verified environmental events. EON calculates indices from supplied reflectance fractions. It does not download provider imagery, perform atmospheric correction, classify pixels, or establish causation.
 
@@ -13,7 +13,7 @@ EON is a self-hosted analyst workspace for prepared satellite-derived observatio
 - **Geospatial catalogue:** site profiles, WGS 84 bounding-box filters, date/sensor/region/index/quality filters, pagination, and CSV/GeoJSON export.
 - **Ingestion:** JSON arrays, GeoJSON Point FeatureCollections and CSV; strict row validation, duplicate handling, batch-level validation, streaming request-size limits.
 - **API and security:** FastAPI/OpenAPI, optional bearer authentication in development, mandatory bearer token in production mode, security headers, formula-safe CSV export.
-- **Operations:** atomic single-node JSON persistence, non-root hardened Docker image, production Compose profile, health check, GitHub Actions CI.
+- **Operations:** atomic single-node JSON persistence, hash-chained write audit log, non-root hardened Docker image, production Compose profile, health check, GitHub Actions CI.
 
 ## Quick start
 
@@ -88,6 +88,8 @@ Generate a strong token, for example with `[Convert]::ToHexString([Security.Cryp
 | POST | `/api/v1/observations` | Create one record |
 | POST | `/api/v1/observations/import` | Import JSON, GeoJSON or CSV |
 | DELETE | `/api/v1/observations/{id}` | Delete a record |
+| GET | `/api/v1/audit/events` | Paginated, filterable write history |
+| GET | `/api/v1/audit/verify` | Verify the audit hash chain |
 | GET | `/api/v1/analytics/summary` | Workspace statistics |
 | GET | `/api/v1/analytics/quality` | Metadata quality distribution |
 | GET | `/api/v1/analytics/trends` | Index trends at daily/weekly/monthly intervals |
@@ -97,7 +99,7 @@ Generate a strong token, for example with `[Convert]::ToHexString([Security.Cryp
 | GET | `/api/v1/export.csv` | Enriched CSV download |
 | GET | `/api/v1/export.geojson` | GeoJSON FeatureCollection download |
 
-Swagger UI is at `/api/docs`, ReDoc at `/api/redoc`, and the OpenAPI document at `/api/openapi.json`.
+Swagger UI is at `/api/docs`, ReDoc at `/api/redoc`, and the OpenAPI document at `/api/openapi.json`. Audit read endpoints use the configured bearer token when authentication is enabled; see [operations guidance](docs/OPERATIONS.md).
 
 ### Observation contract
 
@@ -131,7 +133,7 @@ Browser dashboard ── HTTPS/API ── FastAPI routes
                            Persistent data volume
 ```
 
-The JSON repository is suitable for one application process on one node. It uses a process-local lock and atomic file replacement. It is not multi-process transactional storage. For multiple workers or replicas, replace it with a transactional database adapter before scaling horizontally.
+The JSON repository and audit writer are suitable for one application process on one node. They use process-local locks; observation writes use atomic file replacement and audit events use append plus fsync. They are not multi-process transactional storage. For multiple workers or replicas, replace them with transactional database-backed adapters before scaling horizontally. The audit log is stored as `audit.jsonl` beside the configured observation data file.
 
 ## Security and privacy
 
@@ -139,6 +141,8 @@ The JSON repository is suitable for one application process on one node. It uses
 - Token authentication protects create, import and delete operations.
 - Imports are size-limited while streaming and validated as a whole before persistence.
 - CSV text cells beginning with spreadsheet formula characters are neutralized during export.
+- Successful create, import and delete operations append metadata-only events to a SHA-256 hash chain. The API checks the chain before starting each mutation and rejects new writes when existing corruption is detected. Use `/api/v1/audit/verify` to inspect integrity.
+- The hash chain is tamper-evident, not digitally signed or externally immutable; an administrator able to rewrite the whole file can also rebuild its hashes.
 - Responses include browser security headers and a restrictive same-origin Content Security Policy.
 - The container runs non-root with a read-only filesystem and dropped capabilities.
 - Use HTTPS/TLS, network access controls, backups and a data-retention policy before production exposure.
@@ -156,7 +160,7 @@ The JSON repository is suitable for one application process on one node. It uses
 
 ## Development
 
-See [PLAN.md](PLAN.md), [PROGRESS.md](PROGRESS.md), [CHANGELOG.md](CHANGELOG.md), [API reference](docs/API.md) and [data dictionary](docs/DATA_DICTIONARY.md). CI runs Ruff, Python compilation, pytest and a Docker image build on pushes and pull requests.
+See [PLAN.md](PLAN.md), [PROGRESS.md](PROGRESS.md), [CHANGELOG.md](CHANGELOG.md), [API reference](docs/API.md), [operations guide](docs/OPERATIONS.md), [next-stage roadmap](docs/ROADMAP_NEXT.md) and [data dictionary](docs/DATA_DICTIONARY.md). CI runs Ruff, Python compilation, pytest and a Docker image build on pushes and pull requests.
 
 ## License
 

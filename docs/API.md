@@ -4,7 +4,7 @@ The application publishes an OpenAPI contract at `/api/openapi.json`, Swagger UI
 
 ## Authentication
 
-Set `EON_API_TOKEN` to a secret of at least 24 characters to protect create, import and delete endpoints. Production mode (`EON_ENV=production`) refuses to start without this token. Pass it as `Authorization: Bearer <token>`. Read endpoints remain available without a token.
+Set `EON_API_TOKEN` to a secret of at least 24 characters to protect create, import and delete endpoints. Production mode (`EON_ENV=production`) refuses to start without this token. Pass it as `Authorization: Bearer <token>`. Read endpoints remain available without a token, except the audit endpoints, which require the configured bearer token whenever one is enabled.
 
 ## Responses and error handling
 
@@ -66,3 +66,18 @@ Exports:
 The metadata score is a transparent heuristic based on cloud-cover percentage and whether sensor metadata is specified. Flags record high cloud, very high cloud, unspecified sensor and synthetic demonstration provenance. It is not a satellite product quality band, does not evaluate individual pixels and does not replace analyst QA.
 
 Change signals compare adjacent site observations after applying the configured maximum-cloud gate. They are prioritization candidates only.
+
+
+## Audit operations
+
+- `GET /api/v1/audit/events?limit=100&offset=0`: return newest-first audit events. The optional `action` parameter applies a case-insensitive exact action filter. Page size is limited to 1–500.
+- `GET /api/v1/audit/verify`: verify every JSONL event, previous-hash link and SHA-256 event digest. The response reports `valid`, `event_count`, `last_event_hash` and an error code when verification fails.
+
+Successful create, import and delete operations are recorded after the observation-store write succeeds. Events contain operation metadata and aggregate import counts, not bearer-token values or full observation payloads.
+
+The audit log is written to `audit.jsonl` in the same directory as `EON_DATA_PATH`. A detected chain failure prevents further appends and event listing; use the verify endpoint and preserve the original file for investigation. Since the observation store and audit file are separate files, they do not share a cross-file transaction. An audit write failure can be returned after the observation write has already persisted; verify the store and audit file before retrying a request that returned HTTP 503.
+
+The hash chain is tamper-evident, not a digital signature or write-once storage. It detects changed, removed, reordered or malformed events when checked, but cannot prevent a privileged administrator from rewriting the complete file and rebuilding its hashes. The current lock is process-local and the JSONL adapter is intended for one application process.
+
+
+Before create, import or delete operations are attempted, EON verifies the current audit chain. If it is already invalid or unreadable, the request is rejected with HTTP 503 before the observation store is mutated. This preflight check prevents knowingly writing new records against a corrupted audit history. A filesystem failure occurring after preflight but during audit append can still occur after the observation store write, because the two files are not a cross-file transaction.
