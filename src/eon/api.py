@@ -16,7 +16,6 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
 
 from . import __version__
-from .audit import AuditIntegrityError, AuditLog
 from .analytics import (
     INDEX_NAMES,
     change_alerts,
@@ -27,6 +26,7 @@ from .analytics import (
     summarize,
     trends,
 )
+from .audit import AuditIntegrityError, AuditLog
 from .config import Settings
 from .models import ImportResult, Observation, ObservationCreate
 from .repository import ObservationStore
