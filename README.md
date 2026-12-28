@@ -141,7 +141,7 @@ The JSON repository and audit writer are suitable for one application process on
 - Token authentication protects create, import and delete operations.
 - Imports are size-limited while streaming and validated as a whole before persistence.
 - CSV text cells beginning with spreadsheet formula characters are neutralized during export.
-- Successful create, import and delete operations append metadata-only events to a SHA-256 hash chain. Use `/api/v1/audit/verify` to detect edits or chain breaks.
+- Successful create, import and delete operations append metadata-only events to a SHA-256 hash chain. The API checks the chain before starting each mutation and rejects new writes when existing corruption is detected. Use `/api/v1/audit/verify` to inspect integrity.
 - The hash chain is tamper-evident, not digitally signed or externally immutable; an administrator able to rewrite the whole file can also rebuild its hashes.
 - Responses include browser security headers and a restrictive same-origin Content Security Policy.
 - The container runs non-root with a read-only filesystem and dropped capabilities.

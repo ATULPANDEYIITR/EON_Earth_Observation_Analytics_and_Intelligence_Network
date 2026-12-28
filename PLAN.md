@@ -23,7 +23,7 @@ Deliver a self-hosted Earth-observation analytics workspace that accepts prepare
 - [x] Add reproducible local setup, configuration reference, API documentation, Docker deployment and CI workflow.
 - [x] Add changelog and continuity log.
 - [x] Add an append-only, hash-chained audit log for successful create/import/delete operations, with paginated events, verification and tamper-detection tests.
-- [ ] Verify the latest GitHub Actions run, including Ruff, compilation, tests and Docker build.
+- [x] Verify the latest GitHub Actions run for the audit branch: Ruff, compilation, pytest and Docker build all passed on 2026-12-28 (run `52221253728`).
 - [ ] Build and smoke-test a clean clone following only the README.
 - [ ] Create and push a release tag using an available GitHub tag-object API after CI verification.
 
@@ -49,9 +49,9 @@ Implement a responsive command-centre dashboard with coordinate distribution, ov
 
 Add focused tests, Ruff, compilation and Docker checks in GitHub Actions, non-root hardened image, production Compose mode, persistent volume, health check, environment template, README, API guide, data dictionary, changelog and progress log. Resolve any CI failure and perform a clean-clone verification.
 
-### M5 — Auditability and accountable data changes (implementation pushed; CI validation pending)
+### M5 — Auditability and accountable data changes (implemented and CI-validated)
 
-Add a standalone JSONL audit adapter alongside the observation repository. Record successful create, import and delete operations without storing request bodies or credentials. Expose authenticated event listing and chain verification, test persistence and tamper detection, and document backup/recovery boundaries. The audit writer and JSON store remain single-process adapters; this milestone does not claim atomic transactions across both files.
+Add a standalone JSONL audit adapter alongside the observation repository. Record successful create, import and delete operations without storing request bodies or credentials. Expose authenticated event listing and chain verification; fail closed when a preflight check detects existing audit corruption; test persistence, tampering, API authorization and blocked mutations; and document backup/recovery boundaries. The audit writer and JSON store remain single-process adapters and do not share an atomic transaction across both files. GitHub Actions run `52221253728` passed Ruff, compilation, all 36 tests and Docker image build on 2026-12-28.
 
 ## Decisions and non-goals
 

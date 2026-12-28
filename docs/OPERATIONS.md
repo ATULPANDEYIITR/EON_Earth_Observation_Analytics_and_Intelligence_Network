@@ -32,9 +32,9 @@ The verify response includes a Boolean `valid`, the verified event count, the la
 
 ## Interpreting write failures
 
-Audit events are appended after the observation-store write succeeds. The JSON observation store and JSONL audit log do not share a transaction. Therefore, an audit append failure can produce HTTP 503 after the observation itself has persisted. The response warns that the write may already exist.
+Before each create, import or delete operation, EON verifies the existing audit chain. If the chain is already corrupted or the file is unreadable, the operation is rejected with HTTP 503 before the observation store is changed. The event is appended only after the observation write succeeds. The JSON observation store and JSONL audit log still do not share a transaction: an I/O failure occurring after the preflight check but during the audit append can return HTTP 503 after the observation itself has persisted. The response warns that the write may already exist.
 
-Before retrying such a request, check whether the observation ID is already present, call the audit verify endpoint, preserve the original audit and observation files, and reconcile the event history. If the chain is corrupt, event listing and further audit appends are rejected. The verification endpoint remains available to report the failure.
+Before retrying a request that returned HTTP 503, check whether the observation ID is already present, call the audit verify endpoint, preserve the original audit and observation files, and reconcile the event history. If verification reports corruption, event listing and further mutations are rejected; the verify endpoint remains available to report the failure.
 
 ## Backup and restore
 

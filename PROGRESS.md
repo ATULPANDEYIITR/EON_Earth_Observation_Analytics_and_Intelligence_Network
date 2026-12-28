@@ -4,7 +4,8 @@
 **Target branch:** `feat/eon-audit-trail-20261228`  
 **Original commit:** `4f5379b882b9e2df5b7396f80b1ca52466f8a8a7`  
 **Prior main tip:** `0c97208738ec8cb23e166896c1203ea19f2ce174`  
-**Audit feature commit:** `19da6a5cc6ba79d2fb4858c66b670da902087924`
+**Audit feature commit:** `19da6a5cc6ba79d2fb4858c66b670da902087924`  
+**Latest branch head:** `7ad7d8cd296480d47cfdfff9193fbeb4b589e544`
 
 ## Completed
 
@@ -28,14 +29,16 @@
 - [x] Added `GET /api/v1/audit/events` with action filtering and bounded pagination.
 - [x] Added `GET /api/v1/audit/verify` and bearer-token enforcement when configured.
 - [x] Added tests for hash chaining, persistence, tampering, API authorization, filtering and pagination.
-- [ ] Await CI validation of the audit feature branch. Tests have been added but have not yet been executed in this session.
+- [x] Added preflight audit-integrity validation to create/import/delete routes so an already-corrupt chain blocks the observation mutation.
+- [x] Added API regression coverage proving create/import/delete are rejected without changing observations when the audit chain is corrupt.
+- [x] Verified the final code branch in GitHub Actions run `52221253728`: dependency installation, Ruff, Python compilation, pytest (**36 passed, 1 dependency deprecation warning**) and Docker image build all passed.
 
 ## CI observations
 
 - Run `51504457507` on commit `b343ad6`: Ruff passed; pytest found a quality-summary record-access defect.
 - Run `51504771763` on commit `8c2ad22`: dependency installation, Ruff and compilation passed; pytest reported **28 passed, 1 failed**.
 - The remaining failure exposed a CSV formula-neutralization gap for text cells with leading whitespace. The sanitizer now checks the first non-whitespace character. Pydantic trims leading whitespace before persistence, so the API-level test now checks the normalized cell; a direct unit assertion covers leading whitespace.
-- The next push-triggered run will re-check lint, compilation, tests and Docker image build.
+- Final audit branch CI run `52221253728` on commit `7ad7d8c`: Ruff passed; Python compilation passed; pytest reported **36 passed, 1 warning**; Docker image build passed. The warning is Starlette's deprecation notice for using `httpx` with `starlette.testclient` and recommends `httpx2`.
 
 ## Constraints and deployment notes
 
@@ -51,7 +54,7 @@
 - [x] Confirm the corrected CSV normalization/sanitizer tests, Swagger/ReDoc CSP behavior and full test suite pass in GitHub Actions.
 - [x] Confirm the Docker image build completes in CI.
 - [ ] Run the README setup against a fresh clone. GitHub Actions successfully performed a clean checkout and built the container, but it did not execute every README setup command verbatim.
-- [ ] Validate audit feature branch in GitHub Actions and address any failures.
+- [x] Validate audit feature branch in GitHub Actions; all configured checks passed on commit `7ad7d8c`.
 - [ ] Publish a release tag when a GitHub tag-object API is available and CI has passed.
 
 ## Architecture decisions
