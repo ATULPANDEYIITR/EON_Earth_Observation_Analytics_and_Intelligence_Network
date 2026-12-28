@@ -16,6 +16,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
 
 from . import __version__
+from .audit import AuditIntegrityError, AuditLog
 from .analytics import (
     INDEX_NAMES,
     change_alerts,
@@ -122,6 +123,7 @@ def create_app(
     api_token: str | None = None,
     seed_demo_data: bool | None = None,
     max_import_bytes: int | None = None,
+    audit_path: Path | None = None,
 ) -> FastAPI:
     """Create an application instance; arguments keep tests isolated."""
     settings = Settings.from_environment()
@@ -136,6 +138,8 @@ def create_app(
     if settings.environment in {"prod", "production"} and token is None:
         raise ValueError("EON_API_TOKEN is required when EON_ENV is production")
     store = ObservationStore(path, seed_data=seed)
+    audit_file = Path(audit_path) if audit_path is not None else path.with_name("audit.jsonl")
+    audit_log = AuditLog(audit_file)
     app = FastAPI(
         title="EON | Earth Observation Analytics & Intelligence Network",
         version=__version__,
@@ -143,6 +147,7 @@ def create_app(
         docs_url="/api/docs", redoc_url="/api/redoc", openapi_url="/api/openapi.json",
     )
     app.state.observation_store = store
+    app.state.audit_log = audit_log
     app.state.settings = {
         "api_token_enabled": token is not None,
         "max_import_bytes": limit,
@@ -173,6 +178,48 @@ def create_app(
         if request.url.scheme == "https":
             response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
         return response
+
+    def record_audit(action: str, resource_type: str, resource_id: str,
+                     details: dict[str, Any] | None = None) -> None:
+        actor = "configured-bearer" if token is not None else "local-development"
+        try:
+            audit_log.append(
+                action=action,
+                resource_type=resource_type,
+                resource_id=resource_id,
+                actor=actor,
+                details=details or {},
+            )
+        except (AuditIntegrityError, OSError) as exc:
+            raise HTTPException(
+                status_code=503,
+                detail=(
+                    "Audit log is unavailable; the observation write may already have "
+                    "been persisted. Verify the audit log before retrying."
+                ),
+            ) from exc
+
+    @app.get("/api/v1/audit/events", tags=["operations"])
+    def audit_events(
+        limit: int = Query(default=100, ge=1, le=500),
+        offset: int = Query(default=0, ge=0),
+        action: str | None = Query(default=None, max_length=80),
+        authorization: str | None = Header(default=None),
+    ):
+        _authorize(token, authorization)
+        try:
+            items = audit_log.list_events(limit=limit, offset=offset, action=action)
+        except AuditIntegrityError as exc:
+            raise HTTPException(
+                status_code=503,
+                detail="Audit log integrity check failed; use /api/v1/audit/verify.",
+            ) from exc
+        return {"items": items, "limit": limit, "offset": offset}
+
+    @app.get("/api/v1/audit/verify", tags=["operations"])
+    def audit_verify(authorization: str | None = Header(default=None)):
+        _authorize(token, authorization)
+        return audit_log.verify()
 
     @app.get("/api/v1/health", tags=["system"])
     def health():
@@ -276,6 +323,7 @@ def create_app(
         _created, skipped = store.add_many([observation])
         if skipped:
             raise HTTPException(409, "An observation with this ID already exists")
+        record_audit("observation.created", "observation", observation.id)
         return enrich_observation(store.get(observation.id) or observation)
 
     @app.post("/api/v1/observations/import", status_code=201, response_model=ImportResult,
@@ -305,6 +353,12 @@ def create_app(
             created, skipped = store.add_many(parsed)
         except ValueError as exc:
             raise HTTPException(400, str(exc)) from exc
+        record_audit(
+            "observation.imported",
+            "observation_batch",
+            "import",
+            {"created": created, "skipped_duplicates": skipped, "total_received": len(parsed)},
+        )
         return ImportResult(
             created=created, skipped_duplicates=skipped, total_received=len(parsed),
             message="Import processed; duplicate IDs were skipped.",
@@ -315,6 +369,7 @@ def create_app(
         _authorize(token, authorization)
         if not store.delete(observation_id):
             raise HTTPException(404, "Observation not found")
+        record_audit("observation.deleted", "observation", observation_id)
         return Response(status_code=204)
 
     @app.get("/api/v1/analytics/summary", tags=["analytics"])
