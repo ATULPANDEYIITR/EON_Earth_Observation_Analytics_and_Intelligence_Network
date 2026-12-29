@@ -68,6 +68,7 @@ def test_geojson_rejects_non_point_or_malformed_geometry(geometry):
         ["88.36", 22.57],
         [float("nan"), 22.57],
         [True, 22.57],
+        [10**400, 22.57],
     ],
 )
 def test_geojson_rejects_invalid_point_coordinates(coordinates):
