@@ -58,4 +58,5 @@
 - Readiness verifies observation-file readability and temporary-file write/flush/fsync capability in the configured data directory.
 - Updated Dockerfile and Compose health checks to use storage readiness.
 - Added automated tests for request ID validation, response headers, telemetry privacy, readiness success and storage failure behavior.
-- GitHub Actions validation is pending for this branch; no local test result is claimed.
+- GitHub Actions run [#52443851469](https://github.com/ATULPANDEYIITR/EON_Earth_Observation_Analytics_and_Intelligence_Network/actions/runs/52443851469) passed on commit `f674c43`: Ruff passed, Python compilation passed, pytest reported **40 passed, 1 Starlette/httpx deprecation warning**, and the Docker image build passed.
+- Validation was executed remotely by GitHub Actions; no local test execution is claimed.
