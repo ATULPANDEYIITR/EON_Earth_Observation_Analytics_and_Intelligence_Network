@@ -8,7 +8,7 @@ import {mapMarkerMarkup, trendChartMarkup} from "./charts.js";
 
 const state = {
   sites: [], regions: [], alerts: [], summary: null, quality: null, metadata: null,
-  page: 1, pageSize: 8, siteQuery: "", globalQuery: "", region: "", qualityTier: "",
+  page: 1, pageSize: 8, filteredSiteCount: 0, siteQuery: "", globalQuery: "", region: "", qualityTier: "",
   sort: "name", alertSeverity: "all", alertIndex: "all", refreshTimer: null,
   busy: false, trend: [], selectedSiteId: "", activeProfile: null,
 };
@@ -35,7 +35,7 @@ function updateActiveFilters() {
   $("#active-filters").innerHTML = filters.map((filter) => (
     `<span class="filter-chip">${escapeHTML(filter)}</span>`
   )).join("");
-  setText("#site-result-count", state.sites.length + " SITES");
+  setText("#site-result-count", state.filteredSiteCount + " MATCHING SITES");
 }
 
 function filteredSites() {
@@ -57,7 +57,7 @@ function filteredSites() {
 
 function renderSites() {
   const sites = filteredSites();
-  const pageCount = Math.max(1, Math.ceil(sites.length / state.pageSize));
+  state.filteredSiteCount = sites.length;\n  const pageCount = Math.max(1, Math.ceil(sites.length / state.pageSize));
   state.page = Math.min(state.page, pageCount);
   const start = (state.page - 1) * state.pageSize;
   const visible = sites.slice(start, start + state.pageSize);
@@ -247,7 +247,7 @@ async function refresh(options = {}) {
       fetchJSON("/api/v1/analytics/quality"),
       fetchJSON("/api/v1/regions"),
       fetchJSON("/api/v1/metadata"),
-      fetchJSON("/api/v1/health/ready").catch(() => null),
+      fetchJSON("/api/v1/health/ready").catch((error) => ({status:"not_ready",error:error.message})),
     ]);
     renderWorkspace({summary,sites,alerts,quality,regions,metadata});
     if (readiness && readiness.status !== "ready") {
