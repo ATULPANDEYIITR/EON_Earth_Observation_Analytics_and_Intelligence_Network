@@ -1,145 +1,250 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#07111f">
+<meta name="theme-color" content="#0a1020">
 <meta name="description" content="EON Earth Observation Analytics and Intelligence Network">
-<title>EON | Earth Intelligence</title>
+<title>EON | Earth Intelligence Studio</title>
 <link rel="stylesheet" href="/assets/styles.css">
-<script src="/assets/app.js" defer></script>
+<script type="module" src="/assets/app.js"></script>
 </head>
 <body>
-<div class="shell">
-<aside class="sidebar">
-  <a class="brand" href="/" aria-label="EON home">
-    <span class="brand-mark">E</span>
-    <span><strong>EON</strong><small>EARTH INTELLIGENCE</small></span>
-  </a>
-  <div class="nav-label">WORKSPACE</div>
-  <nav aria-label="Primary navigation">
-    <a class="nav-item active" href="#overview"><span>◈</span> Overview</a>
-    <a class="nav-item" href="#sites"><span>⌖</span> Observation sites</a>
-    <a class="nav-item" href="#trends"><span>⌁</span> Spectral trends</a>
-    <a class="nav-item" href="#signals"><span>△</span> Change signals</a>
-    <a class="nav-item" href="#ingest"><span>⇧</span> Data operations</a>
-  </nav>
-  <div class="sidebar-bottom">
-    <div class="live-card"><span class="live-dot"></span><span><b>Local workspace</b><small id="api-state">Checking API connection</small></span></div>
-    <div class="version">EON PLATFORM <span>v1.1.0</span></div>
-  </div>
-</aside>
-<main class="main">
-<header class="topbar">
-  <div class="crumb">INTELLIGENCE NETWORK <span>/</span> OVERVIEW</div>
-  <div class="top-actions">
-    <span class="secure"><i></i> <span id="system-status">CONNECTING</span></span>
-    <a class="button button-quiet" href="/api/docs" target="_blank" rel="noreferrer">API reference ↗</a>
-  </div>
-</header>
-
-<section class="hero" id="overview">
-  <div>
-    <div class="eyebrow"><span class="eyebrow-line"></span> EARTH OBSERVATION / COMMAND CENTRE</div>
-    <h1>See the signals.<br><em>Understand the change.</em></h1>
-    <p class="hero-copy">A quality-aware workspace for prepared satellite observations, spectral behaviour and emerging landscape change.</p>
-  </div>
-  <div class="hero-meta">
-    <span class="meta-label">WORKSPACE STATUS</span>
-    <b><span class="pulse"></span> OPERATIONAL</b>
-    <small id="updated-at">Connecting to observation store…</small>
-  </div>
-</section>
-
-<section class="metrics" aria-label="Workspace metrics">
-  <article class="metric"><div class="metric-top"><span>OBSERVATIONS</span><span class="metric-icon">◎</span></div><strong id="metric-observations">—</strong><small>Records in workspace</small></article>
-  <article class="metric"><div class="metric-top"><span>MONITORED SITES</span><span class="metric-icon">⌖</span></div><strong id="metric-sites">—</strong><small>Unique site locations</small></article>
-  <article class="metric"><div class="metric-top"><span>MEAN NDVI</span><span class="metric-icon">⌁</span></div><strong id="metric-ndvi">—</strong><small>Across available observations</small></article>
-  <article class="metric"><div class="metric-top"><span>CHANGE SIGNALS</span><span class="metric-icon">△</span></div><strong id="metric-alerts">—</strong><small>Review candidates, not verified events</small></article>
-</section>
-
-<section class="content-grid">
-  <article class="panel map-panel">
-    <div class="panel-heading">
-      <div><div class="eyebrow">GEOSPATIAL OVERVIEW</div><h2>Observation footprint</h2></div>
-      <span class="pill"><i></i> WGS 84 COORDINATES</span>
+<a class="skip-link" href="#main-content">Skip to workspace</a>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#overview" aria-label="EON home">
+      <span class="brand-symbol"><span></span><span></span><span></span><span></span></span>
+      <span class="brand-copy"><strong>EON</strong><small>EARTH INTELLIGENCE</small></span>
+    </a>
+    <div class="workspace-switcher">
+      <span class="workspace-avatar">EO</span>
+      <span><b>Observation workspace</b><small>Local analyst environment</small></span>
+      <span class="switcher-caret">⌄</span>
     </div>
-    <div class="map-visual">
-      <svg id="map-points" class="map-svg" viewBox="0 0 1000 420" role="img" aria-label="Equirectangular plot of observation site coordinates">
-        <g class="map-grid">
-          <path d="M0 70H1000 M0 140H1000 M0 210H1000 M0 280H1000 M0 350H1000 M125 0V420 M250 0V420 M375 0V420 M500 0V420 M625 0V420 M750 0V420 M875 0V420"/>
-        </g>
-        <g class="map-axis-labels"><text x="12" y="18">90°N</text><text x="12" y="215">0°</text><text x="12" y="410">90°S</text><text x="90" y="405">180°W</text><text x="460" y="405">0°</text><text x="875" y="405">180°E</text></g>
-        <g id="map-markers"></g>
-      </svg>
-      <div class="map-legend"><span><i class="legend-dot"></i> Monitored site</span><span><i class="legend-ring"></i> Change signal</span></div>
-      <div class="map-caption">EQUIRECTANGULAR COORDINATE VIEW <span>NOT A SOURCE IMAGERY MAP</span></div>
+    <nav class="primary-nav" aria-label="Workspace navigation">
+      <span class="nav-caption">WORKSPACE</span>
+      <a class="nav-link active" href="#overview" data-nav="overview"><span class="nav-icon">◈</span><span>Overview</span><kbd>01</kbd></a>
+      <a class="nav-link" href="#spatial" data-nav="spatial"><span class="nav-icon">⌖</span><span>Spatial intelligence</span><kbd>02</kbd></a>
+      <a class="nav-link" href="#sites" data-nav="sites"><span class="nav-icon">▦</span><span>Observation sites</span><kbd>03</kbd></a>
+      <a class="nav-link" href="#trends" data-nav="trends"><span class="nav-icon">⌁</span><span>Spectral analytics</span><kbd>04</kbd></a>
+      <a class="nav-link" href="#signals" data-nav="signals"><span class="nav-icon">△</span><span>Change signals</span><span class="nav-count" id="nav-alert-count">—</span></a>
+      <span class="nav-caption nav-caption-spaced">DATA MANAGEMENT</span>
+      <a class="nav-link" href="#data-studio" data-nav="data-studio"><span class="nav-icon">⇧</span><span>Data studio</span></a>
+      <a class="nav-link" href="/api/docs" target="_blank" rel="noreferrer"><span class="nav-icon">⌘</span><span>API reference</span><span class="external-mark">↗</span></a>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="sidebar-tip">
+        <span class="tip-orb">✦</span>
+        <b>Analyst note</b>
+        <p>Signals are screening candidates. Confirm findings against source imagery and product QA.</p>
+      </div>
+      <div class="connection-card">
+        <span class="connection-led" id="connection-led"></span>
+        <span><b id="api-state">Connecting to EON</b><small id="connection-detail">Checking API and storage</small></span>
+      </div>
+      <div class="sidebar-footer"><span>EON PLATFORM</span><b>1.2 / ANALYST STUDIO</b></div>
     </div>
-  </article>
+  </aside>
 
-  <article class="panel quality-panel">
-    <div class="panel-heading"><div><div class="eyebrow">DATA QUALITY / QA</div><h2>Observation quality profile</h2></div><span class="panel-mark">EON / QA</span></div>
-    <div class="quality-score"><div><span class="meta-label">MEAN METADATA SCORE</span><strong id="quality-score">—</strong></div><div class="quality-score-note" id="quality-note">Heuristic metadata screen</div></div>
-    <svg class="quality-bar" viewBox="0 0 1000 18" role="img" aria-label="Distribution of metadata quality tiers">
-      <rect id="quality-usable-bar" class="quality-segment usable" x="0" y="0" width="0" height="18"></rect>
-      <rect id="quality-caution-bar" class="quality-segment caution" x="0" y="0" width="0" height="18"></rect>
-      <rect id="quality-review-bar" class="quality-segment review" x="0" y="0" width="0" height="18"></rect>
-    </svg>
-    <div class="quality-legend">
-      <div><i class="quality-dot usable"></i><span>Usable</span><b id="quality-usable">—</b></div>
-      <div><i class="quality-dot caution"></i><span>Caution</span><b id="quality-caution">—</b></div>
-      <div><i class="quality-dot review"></i><span>Review</span><b id="quality-review">—</b></div>
-    </div>
-    <div class="quality-footnote" id="quality-footnote">Cloud cover and sensor metadata only. This is not a pixel QA product.</div>
-  </article>
-</section>
+  <main class="main-content" id="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="icon-button mobile-menu" id="mobile-menu" type="button" aria-label="Toggle navigation">☰</button>
+        <div class="breadcrumb"><span>WORKSPACE</span><i>/</i><b id="breadcrumb-current">OVERVIEW</b></div>
+      </div>
+      <div class="topbar-actions">
+        <label class="global-search"><span>⌕</span><input id="global-search" type="search" placeholder="Find a site or region…" aria-label="Search sites and regions"><kbd>/</kbd></label>
+        <button class="icon-button" id="theme-toggle" type="button" aria-label="Switch colour theme" title="Switch colour theme"><span id="theme-icon">☼</span></button>
+        <button class="icon-button" id="refresh-button" type="button" aria-label="Refresh workspace" title="Refresh workspace">↻</button>
+        <button class="button button-primary topbar-cta" id="top-import-button" type="button"><span>＋</span> Import data</button>
+      </div>
+    </header>
 
-<section class="panel table-panel" id="sites">
-  <div class="panel-heading">
-    <div><div class="eyebrow">MONITORING REGISTER</div><h2>Observation sites</h2><p>Latest available measurement and trend for each registered site.</p></div>
-    <div class="table-actions"><input id="site-search" class="control search-control" type="search" placeholder="Search sites" aria-label="Search observation sites"><select id="region-filter" class="control" aria-label="Filter by region"><option value="">All regions</option></select></div>
-  </div>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>SITE / REGION</th><th>OBSERVATIONS</th><th>LATEST NDVI</th><th>NDVI TREND</th><th>QUALITY</th><th>LAST ACQUIRED</th></tr></thead>
-      <tbody id="sites-body"><tr><td colspan="6" class="empty">Loading site register…</td></tr></tbody>
-    </table>
-  </div>
-</section>
+    <section class="hero-section" id="overview">
+      <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div>
+      <div class="hero-content">
+        <div class="hero-kicker"><span class="kicker-dot"></span> EARTH OBSERVATION INTELLIGENCE <span class="kicker-divider">/</span> ANALYST STUDIO</div>
+        <h1>Read the land.<br><em>Reveal the patterns.</em></h1>
+        <p>A focused environment for exploring prepared satellite observations, spectral behaviour and emerging landscape signals.</p>
+        <div class="hero-actions">
+          <a class="button button-hero" href="#spatial">Explore workspace <span>↘</span></a>
+          <button class="button button-glass" id="hero-refresh" type="button"><span>↻</span> Refresh intelligence</button>
+        </div>
+      </div>
+      <div class="hero-status">
+        <div class="status-topline"><span class="status-ring"></span><span id="system-status">CONNECTING</span></div>
+        <span class="status-label">WORKSPACE STATUS</span>
+        <strong id="updated-at">Awaiting first sync</strong>
+        <div class="status-foot"><span>API</span><b id="api-version">—</b><span class="status-separator"></span><span>STORAGE</span><b id="storage-mode">—</b></div>
+      </div>
+      <div class="hero-bottom-note"><span>01</span><span>DATA-DRIVEN LANDSCAPE INTELLIGENCE</span><span class="hero-note-line"></span><span>SCROLL TO EXPLORE ↓</span></div>
+    </section>
 
-<section class="panel trend-panel" id="trends">
-  <div class="panel-heading">
-    <div><div class="eyebrow">TEMPORAL INTELLIGENCE</div><h2>Spectral behaviour over time</h2><p>Aggregated index values for a monitored site.</p></div>
-    <div class="trend-controls">
-      <label><span class="sr-only">Observation site</span><select id="trend-site" class="control" aria-label="Observation site"><option value="">Select a site</option></select></label>
-      <label><span class="sr-only">Spectral index</span><select id="trend-index" class="control" aria-label="Spectral index"><option value="ndvi">NDVI</option><option value="ndmi">NDMI</option><option value="ndbi">NDBI</option></select></label>
-      <label><span class="sr-only">Aggregation interval</span><select id="trend-interval" class="control" aria-label="Trend aggregation interval"><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly" selected>Monthly</option></select></label>
-    </div>
-  </div>
-  <div id="trend-summary" class="trend-summary" aria-live="polite">Choose a site to inspect its spectral time series.</div>
-  <div id="trend-chart" class="trend-chart"><div class="empty">Trend chart will appear when observations are available.</div></div>
-  <p class="chart-note">Trend lines summarize the supplied point observations; they do not represent pixel-level maps or causal attribution.</p>
-</section>
+    <section class="metric-grid" aria-label="Workspace metrics">
+      <article class="metric-card metric-cyan">
+        <div class="metric-heading"><span>OBSERVATIONS</span><span class="metric-glyph">◉</span></div>
+        <strong id="metric-observations" class="metric-value">—</strong>
+        <div class="metric-foot"><span class="metric-mini-line"></span><span>Prepared records in workspace</span></div>
+      </article>
+      <article class="metric-card metric-violet">
+        <div class="metric-heading"><span>MONITORED SITES</span><span class="metric-glyph">⌖</span></div>
+        <strong id="metric-sites" class="metric-value">—</strong>
+        <div class="metric-foot"><span class="metric-mini-line"></span><span>Unique observation locations</span></div>
+      </article>
+      <article class="metric-card metric-lime">
+        <div class="metric-heading"><span>MEAN NDVI</span><span class="metric-glyph">↗</span></div>
+        <strong id="metric-ndvi" class="metric-value">—</strong>
+        <div class="metric-foot"><span class="metric-mini-line"></span><span>Across valid observations</span></div>
+      </article>
+      <article class="metric-card metric-coral">
+        <div class="metric-heading"><span>CHANGE SIGNALS</span><span class="metric-glyph">⌁</span></div>
+        <strong id="metric-alerts" class="metric-value">—</strong>
+        <div class="metric-foot"><span class="metric-mini-line"></span><span>Analyst review candidates</span></div>
+      </article>
+    </section>
 
-<section class="lower-grid">
-  <article class="panel" id="signals">
-    <div class="panel-heading"><div><div class="eyebrow">ANALYST REVIEW QUEUE</div><h2>Change signals</h2></div><span class="count" id="signal-count">—</span></div>
-    <div class="alerts-list" id="alerts-list"><div class="empty">Evaluating available time series…</div></div>
-  </article>
-  <article class="panel" id="ingest">
-    <div class="panel-heading"><div><div class="eyebrow">DATA OPERATIONS</div><h2>Ingest and export</h2></div><span class="panel-mark">EON / IO</span></div>
-    <p class="ingest-copy">Import prepared observations using JSON, GeoJSON Point FeatureCollections or CSV. Records are validated as a batch before they are persisted.</p>
-    <label class="upload-zone" for="import-file">
-      <span class="upload-icon">⇧</span><b>Choose a data file</b><small>JSON · GEOJSON · CSV · UP TO CONFIGURED LIMIT</small>
-      <input id="import-file" type="file" accept=".json,.geojson,.csv,application/json,application/geo+json,text/csv">
-    </label>
-    <div class="token-row"><label for="api-token">WRITE TOKEN</label><input id="api-token" class="control token-control" type="password" autocomplete="off" placeholder="Required when write authentication is enabled"></div>
-    <div class="upload-actions"><span id="import-status" role="status">Write access may require an API token.</span><div class="export-actions"><a class="button button-outline" href="/api/v1/export.geojson">GeoJSON ↓</a><a class="button button-outline" href="/api/v1/export.csv">CSV ↓</a></div></div>
-  </article>
-</section>
+    <section class="section-block" id="spatial">
+      <div class="section-heading">
+        <div><span class="section-eyebrow">01 / GEOSPATIAL CONTEXT</span><h2>Spatial intelligence</h2><p>Explore the footprint of your registered observation sites.</p></div>
+        <span class="section-meta"><span class="live-pulse"></span> DATA-DRIVEN VIEW</span>
+      </div>
+      <div class="spatial-grid">
+        <article class="surface map-surface">
+          <div class="surface-heading">
+            <div><span class="surface-kicker">OBSERVATION FOOTPRINT</span><h3>Global site distribution</h3></div>
+            <div class="map-actions"><span class="map-coordinate-tag">WGS 84</span><button class="icon-button small-icon" id="map-reset" type="button" aria-label="Reset map view" title="Reset view">⟳</button></div>
+          </div>
+          <div class="map-stage">
+            <div class="map-grid-glow"></div>
+            <svg id="map-points" class="map-svg" viewBox="0 0 1000 420" role="img" aria-label="Equirectangular plot of observation site coordinates">
+              <defs>
+                <linearGradient id="map-glow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#33d6c3"/><stop offset="1" stop-color="#8b77ff"/></linearGradient>
+                <radialGradient id="map-halo"><stop offset="0" stop-color="#4ce0cc" stop-opacity=".23"/><stop offset="1" stop-color="#4ce0cc" stop-opacity="0"/></radialGradient>
+              </defs>
+              <g class="map-grid-lines"><path d="M0 70H1000 M0 140H1000 M0 210H1000 M0 280H1000 M0 350H1000 M125 0V420 M250 0V420 M375 0V420 M500 0V420 M625 0V420 M750 0V420 M875 0V420"/></g>
+              <g class="map-axis-labels"><text x="12" y="18">90°N</text><text x="12" y="215">0°</text><text x="12" y="410">90°S</text><text x="90" y="405">180°W</text><text x="460" y="405">0°</text><text x="875" y="405">180°E</text></g>
+              <g id="map-markers"></g>
+            </svg>
+            <div class="map-tooltip" id="map-tooltip" role="status" aria-live="polite">Select a site marker to inspect its profile.</div>
+          </div>
+          <div class="map-footer"><div class="map-legend"><span><i class="legend-dot"></i> Monitored site</span><span><i class="legend-ring"></i> Change signal</span></div><span class="map-caption">COORDINATE PLOT · NOT SOURCE IMAGERY</span></div>
+        </article>
+        <article class="surface quality-surface">
+          <div class="surface-heading"><div><span class="surface-kicker">DATA QUALITY / QA</span><h3>Quality profile</h3></div><span class="quality-icon">✳</span></div>
+          <div class="quality-score-wrap"><div><span class="quality-score-label">MEAN METADATA SCORE</span><strong id="quality-score">—</strong></div><div class="quality-score-description" id="quality-note">Awaiting quality summary</div></div>
+          <div class="quality-donut-wrap">
+            <svg class="quality-ring" viewBox="0 0 180 180" role="img" aria-label="Observation quality distribution">
+              <circle class="ring-track" cx="90" cy="90" r="72"></circle>
+              <circle class="ring-usable" id="quality-ring-usable" cx="90" cy="90" r="72"></circle>
+              <circle class="ring-caution" id="quality-ring-caution" cx="90" cy="90" r="72"></circle>
+              <circle class="ring-review" id="quality-ring-review" cx="90" cy="90" r="72"></circle>
+            </svg>
+            <div class="quality-ring-center"><strong id="quality-total">—</strong><span>RECORDS</span></div>
+          </div>
+          <div class="quality-legend">
+            <div><i class="quality-dot usable"></i><span>Usable</span><b id="quality-usable">—</b></div>
+            <div><i class="quality-dot caution"></i><span>Caution</span><b id="quality-caution">—</b></div>
+            <div><i class="quality-dot review"></i><span>Review</span><b id="quality-review">—</b></div>
+          </div>
+          <p class="quality-footnote" id="quality-footnote">Metadata screen only. This is not a pixel-level quality product.</p>
+        </article>
+      </div>
+    </section>
 
-<footer><span>EON EARTH OBSERVATION ANALYTICS & INTELLIGENCE NETWORK</span><span>SYNTHETIC DEMO RECORDS ARE CLEARLY IDENTIFIED</span></footer>
-</main>
+    <section class="section-block" id="sites">
+      <div class="section-heading">
+        <div><span class="section-eyebrow">02 / MONITORING REGISTER</span><h2>Observation sites</h2><p>Search, sort and inspect the latest available site measurements.</p></div>
+        <span class="section-meta" id="site-result-count">— SITES</span>
+      </div>
+      <article class="surface table-surface">
+        <div class="table-toolbar">
+          <div class="table-search-wrap"><span>⌕</span><input id="site-search" type="search" placeholder="Search name, ID or region…" aria-label="Search observation sites"></div>
+          <select id="region-filter" class="select-control" aria-label="Filter by region"><option value="">All regions</option></select>
+          <select id="quality-filter" class="select-control" aria-label="Filter by metadata quality"><option value="">All quality tiers</option><option value="usable">Usable</option><option value="caution">Caution</option><option value="review">Review</option></select>
+          <select id="site-sort" class="select-control" aria-label="Sort sites"><option value="name">Sort: Site name</option><option value="observations">Sort: Most observations</option><option value="ndvi">Sort: Latest NDVI</option><option value="quality">Sort: Quality score</option></select>
+          <button class="button button-quiet" id="clear-filters" type="button">Clear filters</button>
+        </div>
+        <div class="active-filter-row" id="active-filters" aria-live="polite"></div>
+        <div class="table-scroll">
+          <table class="site-table">
+            <thead><tr><th scope="col">SITE / REGION</th><th scope="col">OBSERVATIONS</th><th scope="col">LATEST NDVI</th><th scope="col">NDVI TREND</th><th scope="col">QUALITY</th><th scope="col">LAST ACQUIRED</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+            <tbody id="sites-body"><tr><td colspan="7" class="empty-cell">Loading observation register…</td></tr></tbody>
+          </table>
+        </div>
+        <div class="table-footer"><span id="site-page-label">Showing —</span><div class="pagination"><button class="page-button" id="site-prev" type="button" aria-label="Previous page">←</button><span id="site-page-number">1 / 1</span><button class="page-button" id="site-next" type="button" aria-label="Next page">→</button></div></div>
+      </article>
+    </section>
+
+    <section class="section-block" id="trends">
+      <div class="section-heading">
+        <div><span class="section-eyebrow">03 / TEMPORAL INTELLIGENCE</span><h2>Spectral analytics</h2><p>Inspect aggregated spectral behaviour for an individual monitoring site.</p></div>
+        <span class="section-meta">NDVI · NDMI · NDBI</span>
+      </div>
+      <article class="surface trend-surface">
+        <div class="trend-toolbar">
+          <div class="trend-selection"><label for="trend-site">OBSERVATION SITE</label><select id="trend-site" class="select-control"><option value="">Select a site</option></select></div>
+          <div class="trend-selection"><label for="trend-index">SPECTRAL INDEX</label><select id="trend-index" class="select-control"><option value="ndvi">NDVI · Vegetation</option><option value="ndmi">NDMI · Moisture</option><option value="ndbi">NDBI · Built-up</option></select></div>
+          <div class="trend-selection"><label for="trend-interval">AGGREGATION</label><select id="trend-interval" class="select-control"><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly" selected>Monthly</option></select></div>
+        </div>
+        <div class="trend-insight" id="trend-summary" aria-live="polite">Choose a site to inspect its spectral time series.</div>
+        <div id="trend-chart" class="trend-chart"><div class="chart-empty"><span class="empty-chart-mark">⌁</span><b>Trend visualisation will appear here</b><span>Select an observation site to begin.</span></div></div>
+        <div class="chart-footnote"><span>ⓘ</span> Trend lines describe supplied point observations. They are not pixel-level maps, forecasts or causal attribution.</div>
+      </article>
+    </section>
+
+    <section class="section-block" id="signals">
+      <div class="section-heading">
+        <div><span class="section-eyebrow">04 / ANALYST REVIEW QUEUE</span><h2>Change signals</h2><p>Cloud-screened declines between adjacent observations. Review candidates only.</p></div>
+        <span class="signal-total" id="signal-count">—</span>
+      </div>
+      <article class="surface signals-surface">
+        <div class="signal-toolbar">
+          <div><span class="surface-kicker">SCREENING RESULTS</span><h3>Priority review queue</h3></div>
+          <div class="signal-filters">
+            <select id="alert-index" class="select-control" aria-label="Filter signals by index"><option value="all">All indices</option><option value="NDVI">NDVI</option><option value="NDMI">NDMI</option><option value="NDBI">NDBI</option></select>
+            <select id="alert-severity" class="select-control" aria-label="Filter signals by severity"><option value="all">All severities</option><option value="high">High priority</option><option value="medium">Medium priority</option></select>
+          </div>
+        </div>
+        <div class="signals-list" id="alerts-list"><div class="empty-cell">Evaluating available time series…</div></div>
+      </article>
+    </section>
+
+    <section class="section-block" id="data-studio">
+      <div class="section-heading">
+        <div><span class="section-eyebrow">05 / DATA MANAGEMENT</span><h2>Data studio</h2><p>Bring prepared observations into EON and export your analysis-ready catalogue.</p></div>
+        <span class="section-meta">JSON · GEOJSON · CSV</span>
+      </div>
+      <div class="data-studio-grid">
+        <article class="surface import-surface">
+          <div class="surface-heading"><div><span class="surface-kicker">INGESTION WORKFLOW</span><h3>Import observations</h3></div><span class="data-icon">⇧</span></div>
+          <p class="data-description">Drop a prepared dataset or browse files. EON validates the complete batch before persistence.</p>
+          <label class="drop-zone" id="drop-zone" for="import-file">
+            <input id="import-file" type="file" accept=".json,.geojson,.csv,application/json,application/geo+json,text/csv">
+            <span class="drop-icon">⇧</span><b>Drop your dataset here</b><span>or <u>browse files</u></span><small>JSON · GeoJSON Point FeatureCollection · CSV · up to 50 MB</small>
+          </label>
+          <div class="token-field"><label for="api-token">WRITE TOKEN <span>Optional in local development</span></label><input id="api-token" class="text-control" type="password" autocomplete="off" placeholder="Enter bearer token when write authentication is enabled"></div>
+          <div class="import-status-row"><span id="import-status" role="status" aria-live="polite">Ready for a validated import.</span><span class="import-state" id="import-state">READY</span></div>
+        </article>
+        <article class="surface export-surface">
+          <div class="surface-heading"><div><span class="surface-kicker">DATA EXCHANGE</span><h3>Export workspace</h3></div><span class="data-icon export-icon">⇩</span></div>
+          <p class="data-description">Download the current observation catalogue with calculated spectral indices and metadata quality fields.</p>
+          <a class="export-option" href="/api/v1/export.csv"><span class="export-file-icon csv-icon">CSV</span><span><b>Comma-separated values</b><small>Spreadsheet-friendly enriched records</small></span><strong>↓</strong></a>
+          <a class="export-option" href="/api/v1/export.geojson"><span class="export-file-icon geo-icon">GEO</span><span><b>GeoJSON FeatureCollection</b><small>WGS 84 point geometries and properties</small></span><strong>↓</strong></a>
+          <div class="export-note"><span>✦</span><span>Exports reflect the current stored observations. Synthetic sample records remain labelled in their source metadata.</span></div>
+          <a class="api-link" href="/api/docs" target="_blank" rel="noreferrer">Explore API documentation <span>↗</span></a>
+        </article>
+      </div>
+    </section>
+
+    <footer class="app-footer"><div><span class="footer-mark">E</span><span><b>EON EARTH INTELLIGENCE</b><small>ANALYST STUDIO · PREPARED OBSERVATION WORKSPACE</small></span></div><p>Synthetic demonstrations are labelled. Signals require analyst verification.</p><span class="footer-build">BUILT FOR EXPLORATION <i>✦</i></span></footer>
+  </main>
 </div>
+
+<dialog class="site-dialog" id="site-dialog" aria-labelledby="site-dialog-title">
+  <div class="dialog-header"><div><span class="surface-kicker">SITE INTELLIGENCE PROFILE</span><h2 id="site-dialog-title">Observation site</h2></div><button class="icon-button" id="close-site-dialog" type="button" aria-label="Close site profile">×</button></div>
+  <div id="site-dialog-content" class="dialog-content"><div class="dialog-loading">Loading site profile…</div></div>
+</dialog>
+<div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="false"></div>
 </body>
 </html>
