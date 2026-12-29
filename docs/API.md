@@ -6,6 +6,14 @@ The application publishes an OpenAPI contract at `/api/openapi.json`, Swagger UI
 
 Set `EON_API_TOKEN` to a secret of at least 24 characters to protect create, import and delete endpoints. Production mode (`EON_ENV=production`) refuses to start without this token. Pass it as `Authorization: Bearer <token>`. Read endpoints remain available without a token.
 
+## Request correlation and access telemetry
+
+Every HTTP response includes an `X-Request-ID` response header. A caller-supplied value is accepted only when it contains 1–64 ASCII letters, digits, periods, underscores or hyphens; otherwise EON generates a new identifier. The same identifier is attached to the request context for application logs.
+
+EON emits one structured JSON access event through the `eon.access` Python logger for each request. Events include the request ID, HTTP method, URL path, response status and duration. Query strings, request/response bodies, authorization headers, cookies and client IP addresses are deliberately excluded. Responses also include a `Server-Timing` header with application duration.
+
+This is local application logging and request correlation, not distributed tracing or a metrics backend. See [the observability guide](OBSERVABILITY.md).
+
 ## Responses and error handling
 
 - Invalid model or query parameters: HTTP 422.

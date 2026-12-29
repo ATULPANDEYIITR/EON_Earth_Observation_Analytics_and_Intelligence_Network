@@ -13,7 +13,7 @@ EON is a self-hosted analyst workspace for prepared satellite-derived observatio
 - **Geospatial catalogue:** site profiles, WGS 84 bounding-box filters, date/sensor/region/index/quality filters, pagination, and CSV/GeoJSON export.
 - **Ingestion:** JSON arrays, GeoJSON Point FeatureCollections and CSV; strict row validation, duplicate handling, batch-level validation, streaming request-size limits.
 - **API and security:** FastAPI/OpenAPI, optional bearer authentication in development, mandatory bearer token in production mode, security headers, formula-safe CSV export.
-- **Operations:** atomic single-node JSON persistence, non-root hardened Docker image, production Compose profile, health check, GitHub Actions CI.
+- **Operations:** atomic single-node JSON persistence, request correlation IDs, structured privacy-conscious access telemetry, non-root hardened Docker image, production Compose profile, health check, GitHub Actions CI.
 
 ## Quick start
 
@@ -156,7 +156,7 @@ The JSON repository is suitable for one application process on one node. It uses
 
 ## Development
 
-See [PLAN.md](PLAN.md), [PROGRESS.md](PROGRESS.md), [CHANGELOG.md](CHANGELOG.md), [API reference](docs/API.md) and [data dictionary](docs/DATA_DICTIONARY.md). CI runs Ruff, Python compilation, pytest and a Docker image build on pushes and pull requests.
+See [PLAN.md](PLAN.md), [PROGRESS.md](PROGRESS.md), [CHANGELOG.md](CHANGELOG.md), [API reference](docs/API.md), [observability guide](docs/OBSERVABILITY.md) and [data dictionary](docs/DATA_DICTIONARY.md). CI runs Ruff, Python compilation, pytest and a Docker image build on pushes and pull requests.
 
 ## License
 

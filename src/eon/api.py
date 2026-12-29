@@ -8,6 +8,7 @@ import json
 import math
 from datetime import date
 from pathlib import Path
+from time import perf_counter
 from typing import Any
 
 from fastapi import FastAPI, Header, HTTPException, Query, Request, Response
@@ -28,6 +29,12 @@ from .analytics import (
 )
 from .config import Settings
 from .models import ImportResult, Observation, ObservationCreate
+from .observability import (
+    REQUEST_ID_HEADER,
+    log_access_event,
+    request_id_context,
+    resolve_request_id,
+)
 from .repository import ObservationStore
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
@@ -148,6 +155,34 @@ def create_app(
         "max_import_bytes": limit,
         "storage_mode": "single-process-json",
     }
+
+    @app.middleware("http")
+    async def request_observability(request: Request, call_next):
+        request_id = resolve_request_id(request.headers.get(REQUEST_ID_HEADER))
+        request.state.request_id = request_id
+        context_token = request_id_context.set(request_id)
+        started = perf_counter()
+        status_code = 500
+        try:
+            response = await call_next(request)
+            status_code = response.status_code
+            response.headers[REQUEST_ID_HEADER] = request_id
+            response.headers.setdefault(
+                "Server-Timing",
+                f"app;dur={(perf_counter() - started) * 1000:.2f}",
+            )
+            return response
+        finally:
+            try:
+                log_access_event(
+                    request_id=request_id,
+                    method=request.method,
+                    path=request.url.path,
+                    status_code=status_code,
+                    duration_ms=(perf_counter() - started) * 1000,
+                )
+            finally:
+                request_id_context.reset(context_token)
 
     @app.middleware("http")
     async def security_headers(request: Request, call_next):
