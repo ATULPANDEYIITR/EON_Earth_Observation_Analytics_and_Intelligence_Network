@@ -61,6 +61,32 @@ class ObservationStore:
                 pass
             raise
 
+    def readiness(self) -> dict[str, bool]:
+        """Check persisted data readability and the ability to create durable temp files."""
+        with self._lock:
+            observation_file_readable = False
+            try:
+                with self.path.open("rb") as handle:
+                    handle.read(1)
+                observation_file_readable = True
+            except OSError:
+                pass
+
+            storage_directory_writable = False
+            try:
+                with tempfile.TemporaryFile(prefix=".eon-ready-", dir=self.path.parent) as probe:
+                    probe.write(b"eon")
+                    probe.flush()
+                    os.fsync(probe.fileno())
+                storage_directory_writable = True
+            except OSError:
+                pass
+
+        return {
+            "observation_file_readable": observation_file_readable,
+            "storage_directory_writable": storage_directory_writable,
+        }
+
     def list(self) -> list[Observation]:
         with self._lock:
             return list(self._items)

@@ -211,7 +211,27 @@ def create_app(
 
     @app.get("/api/v1/health", tags=["system"])
     def health():
+        """Backward-compatible liveness endpoint."""
         return {"status": "ok", "service": "eon", "version": __version__}
+
+    @app.get("/api/v1/health/live", tags=["system"])
+    def liveness():
+        """Report that the application process is responsive."""
+        return {"status": "alive", "service": "eon", "version": __version__}
+
+    @app.get("/api/v1/health/ready", tags=["system"])
+    def readiness(response: Response):
+        """Report whether the JSON data file and its storage directory are usable."""
+        checks = store.readiness()
+        ready = all(checks.values())
+        if not ready:
+            response.status_code = 503
+        return {
+            "status": "ready" if ready else "not_ready",
+            "service": "eon",
+            "version": __version__,
+            "checks": checks,
+        }
 
     @app.get("/api/v1/metadata", tags=["system"])
     def metadata():
