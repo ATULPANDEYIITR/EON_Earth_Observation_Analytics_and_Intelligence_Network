@@ -6,7 +6,7 @@ EON is a self-hosted analyst workspace for prepared satellite-derived observatio
 
 ## Capabilities
 
-- **Analyst dashboard:** observation metrics, WGS 84 coordinate distribution, site/region search, quality profile, time-series chart, change queue, and data operations.
+- **Analyst Studio:** responsive dark/light interface, animated workspace metrics, WGS 84 site footprint, searchable and sortable site register, site profile inspector, interactive spectral charts, filtered change queue, drag-and-drop ingestion, and CSV/GeoJSON exports.
 - **Spectral analytics:** NDVI, NDMI and NDBI with zero-denominator handling; daily, weekly and monthly aggregation; per-site linear trend direction, 30-day slope and R².
 - **Metadata quality screen:** transparent heuristic score and flags using cloud cover, sensor metadata and synthetic-data provenance. This is not a calibrated pixel QA score.
 - **Change screening:** configurable index threshold and maximum cloud-cover gate across adjacent observations; severity and confidence labels; not verified incident detection.
@@ -39,7 +39,10 @@ Run the verification suite:
 python -m pytest -q
 ruff check src main.py tests
 python -m compileall -q src main.py tests
+npm run test:ui
 ```
+
+The frontend uses native JavaScript modules and Node's built-in test runner. It has no frontend package dependencies or bundling step.
 
 ## Production Docker deployment
 
@@ -156,7 +159,7 @@ The JSON repository is suitable for one application process on one node. It uses
 
 ## Development
 
-See [PLAN.md](PLAN.md), [PROGRESS.md](PROGRESS.md), [CHANGELOG.md](CHANGELOG.md), [API reference](docs/API.md), [observability guide](docs/OBSERVABILITY.md) and [data dictionary](docs/DATA_DICTIONARY.md). CI runs Ruff, Python compilation, pytest and a Docker image build on pushes and pull requests.
+See [PLAN.md](PLAN.md), [PROGRESS.md](PROGRESS.md), [CHANGELOG.md](CHANGELOG.md), [API reference](docs/API.md), [observability guide](docs/OBSERVABILITY.md), [Analyst Studio guide](docs/ANALYST_STUDIO.md) and [data dictionary](docs/DATA_DICTIONARY.md). CI runs Ruff, Python compilation, pytest and a Docker image build on pushes and pull requests.
 
 ## License
 

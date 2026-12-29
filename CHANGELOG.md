@@ -6,6 +6,9 @@ All notable changes to EON are recorded here.
 
 ### Added
 
+- Responsive EON Analyst Studio with an accessible dark/light theme, spatial workspace, site explorer, site profile dialog, spectral chart controls, alert filters, drag-and-drop ingestion and keyboard shortcuts.
+- Native frontend modules for UI utilities and chart/map rendering, with zero-dependency Node.js logic tests integrated into CI.
+
 - Strict CSV header/row-shape validation and GeoJSON Point feature/coordinate validation at the ingestion boundary.
 
 - Request correlation through validated `X-Request-ID` headers and privacy-conscious structured JSON access events.

@@ -1,0 +1,8 @@
+{
+  "name": "eon-analyst-studio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:ui": "node --test tests/ui/*.test.js"
+  }
+}
