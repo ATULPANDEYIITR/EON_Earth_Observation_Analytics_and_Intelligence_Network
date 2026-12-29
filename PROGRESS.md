@@ -60,3 +60,11 @@
 - Added automated tests for request ID validation, response headers, telemetry privacy, readiness success and storage failure behavior.
 - GitHub Actions run [#52443851469](https://github.com/ATULPANDEYIITR/EON_Earth_Observation_Analytics_and_Intelligence_Network/actions/runs/52443851469) passed on commit `f674c43`: Ruff passed, Python compilation passed, pytest reported **40 passed, 1 Starlette/httpx deprecation warning**, and the Docker image build passed.
 - Validation was executed remotely by GitHub Actions; no local test execution is claimed.
+
+## Ingestion hardening milestone — 2026-12-29
+
+- Extracted strict JSON, GeoJSON and CSV format decoding into `src/eon/ingestion.py`.
+- GeoJSON ingestion now requires a FeatureCollection of Feature objects with Point geometry, exactly two finite numeric coordinates and object-or-null properties.
+- CSV ingestion now rejects empty or duplicate headers and rows with a different number of values from the header.
+- Added regression coverage for malformed geometry, invalid coordinates, malformed CSV structure, unsupported media types, invalid JSON and record-count limits.
+- GitHub Actions run [#52444155091](https://github.com/ATULPANDEYIITR/EON_Earth_Observation_Analytics_and_Intelligence_Network/actions/runs/52444155091) passed on commit `61e2d9c`: Ruff passed, Python compilation passed, pytest reported **58 passed, 1 Starlette/httpx deprecation warning**, and Docker image build passed.
