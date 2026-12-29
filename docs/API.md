@@ -6,6 +6,22 @@ The application publishes an OpenAPI contract at `/api/openapi.json`, Swagger UI
 
 Set `EON_API_TOKEN` to a secret of at least 24 characters to protect create, import and delete endpoints. Production mode (`EON_ENV=production`) refuses to start without this token. Pass it as `Authorization: Bearer <token>`. Read endpoints remain available without a token.
 
+## Health probes
+
+- `GET /api/v1/health`: backward-compatible liveness response.
+- `GET /api/v1/health/live`: confirms that the application process responds; it does not inspect persistence.
+- `GET /api/v1/health/ready`: checks that the observation file is readable and that its parent directory can create, flush and remove a temporary file. It returns HTTP 200 when both checks pass and HTTP 503 otherwise. The response exposes Boolean check results, not filesystem paths.
+
+Dockerfile and Compose health checks use the readiness endpoint. Use the liveness endpoint for process supervision and readiness for traffic admission.
+
+## Request correlation and access telemetry
+
+Every HTTP response includes an `X-Request-ID` response header. A caller-supplied value is accepted only when it contains 1–64 ASCII letters, digits, periods, underscores or hyphens; otherwise EON generates a new identifier. The same identifier is attached to the request context for application logs.
+
+EON emits one structured JSON access event through the `eon.access` Python logger for each request. Events include the request ID, HTTP method, URL path, response status and duration. Query strings, request/response bodies, authorization headers, cookies and client IP addresses are deliberately excluded. Responses also include a `Server-Timing` header with application duration.
+
+This is local application logging and request correlation, not distributed tracing or a metrics backend. See [the observability guide](OBSERVABILITY.md).
+
 ## Responses and error handling
 
 - Invalid model or query parameters: HTTP 422.
@@ -55,7 +71,7 @@ The per-site trend includes slope per 30 days, R² and a direction label when en
 - `application/geo+json`: GeoJSON FeatureCollection of Point features. Coordinates are [longitude, latitude]; spectral and site fields belong in feature properties.
 - `text/csv`: UTF-8 CSV with headers matching observation fields.
 
-Imports are limited to 5,000 rows and the configured byte limit (1 KiB–50 MiB). The complete batch is validated before it is persisted. Existing IDs are counted as skipped duplicates; repeated IDs inside the same new batch are rejected.
+Imports are limited to 5,000 rows and the configured byte limit (1 KiB–50 MiB). CSV headers must be non-empty and unique, and each row must match its header width. GeoJSON imports accept Point features only, with exactly two finite numeric coordinates in longitude/latitude order and object-or-null properties. The complete batch is validated before it is persisted. Existing IDs are counted as skipped duplicates; repeated IDs inside the same new batch are rejected.
 
 Exports:
 - `GET /api/v1/export.csv`: source observations, all spectral indices and metadata-quality fields. Untrusted text beginning with spreadsheet formula characters is neutralized.

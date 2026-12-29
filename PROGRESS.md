@@ -49,3 +49,33 @@
 - Metadata QA is a transparent heuristic, not a calibrated pixel QA product.
 - Change signals are review-prioritization heuristics, not verified incidents.
 - JSON persistence is single-process; horizontal scaling requires a transactional database adapter.
+
+## Operational hardening milestone — 2026-12-29
+
+- Added validated request IDs, response propagation, request-scoped context and structured access events.
+- Restricted access telemetry to method, path, status, duration and request ID; query strings, bodies, cookies, authorization headers and client addresses are excluded.
+- Added process liveness and storage readiness endpoints while retaining the existing health endpoint for compatibility.
+- Readiness verifies observation-file readability and temporary-file write/flush/fsync capability in the configured data directory.
+- Updated Dockerfile and Compose health checks to use storage readiness.
+- Added automated tests for request ID validation, response headers, telemetry privacy, readiness success and storage failure behavior.
+- GitHub Actions run [#52443851469](https://github.com/ATULPANDEYIITR/EON_Earth_Observation_Analytics_and_Intelligence_Network/actions/runs/52443851469) passed on commit `f674c43`: Ruff passed, Python compilation passed, pytest reported **40 passed, 1 Starlette/httpx deprecation warning**, and the Docker image build passed.
+- Validation was executed remotely by GitHub Actions; no local test execution is claimed.
+
+## Ingestion hardening milestone — 2026-12-29
+
+- Extracted strict JSON, GeoJSON and CSV format decoding into `src/eon/ingestion.py`.
+- GeoJSON ingestion now requires a FeatureCollection of Feature objects with Point geometry, exactly two finite numeric coordinates and object-or-null properties.
+- CSV ingestion now rejects empty or duplicate headers and rows with a different number of values from the header.
+- Added regression coverage for malformed geometry, invalid coordinates, malformed CSV structure, unsupported media types, invalid JSON and record-count limits.
+- GitHub Actions run [#52444155091](https://github.com/ATULPANDEYIITR/EON_Earth_Observation_Analytics_and_Intelligence_Network/actions/runs/52444155091) passed on commit `61e2d9c`: Ruff passed, Python compilation passed, pytest reported **58 passed, 1 Starlette/httpx deprecation warning**, and Docker image build passed.
+
+## Analyst Studio UX milestone — 2026-12-29
+
+- Rebuilt the static dashboard into a responsive Analyst Studio with a consistent colour system, responsive navigation, dark/light themes, keyboard focus states and reduced-motion handling.
+- Added animated workspace counters, storage/API status, an interactive coordinate footprint, a ring-based metadata quality profile, and a sortable/filterable/paginated observation-site register.
+- Added a site profile dialog backed by the existing site analytics API, dynamic NDVI/NDMI/NDBI charts, severity/index-filtered change signals, drag-and-drop ingestion and clear import feedback.
+- Added global site search, theme persistence, optional 60-second automatic refresh, keyboard shortcuts (`/` for search and `R` for refresh), and client-side map marker/profile interactions.
+- Split frontend behavior into `src/eon/static/ui.js` and `src/eon/static/charts.js`; `app.js` now orchestrates these modules.
+- Added `docs/ANALYST_STUDIO.md`, native Node test scripts and 10 zero-dependency frontend tests; CI now checks JavaScript module syntax and runs the Node test suite.
+- GitHub Actions run [#52445572978](https://github.com/ATULPANDEYIITR/EON_Earth_Observation_Analytics_and_Intelligence_Network/actions/runs/52445572978) passed on commit `6c75593`: Ruff passed, Python compilation passed, JavaScript syntax checks passed, **10 frontend tests passed**, **59 Python tests passed** with one Starlette/httpx deprecation warning, and the Docker image build passed.
+- A follow-up UI correction in commit `9c8f1dc` distinguishes an API response with failed storage readiness from a true API outage. This final correction and this progress-log update are included in the current PR branch and will be revalidated by the latest CI run.

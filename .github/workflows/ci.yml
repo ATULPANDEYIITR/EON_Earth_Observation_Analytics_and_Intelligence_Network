@@ -33,6 +33,14 @@ jobs:
         run: ruff check src main.py tests
       - name: Compile source
         run: python -m compileall -q src main.py tests
+      - name: Check JavaScript modules
+        run: |
+          node --version
+          node --check src/eon/static/app.js
+          node --check src/eon/static/ui.js
+          node --check src/eon/static/charts.js
+      - name: Run frontend logic tests
+        run: npm run test:ui
       - name: Run test suite
         run: python -m pytest -q
       - name: Build container image

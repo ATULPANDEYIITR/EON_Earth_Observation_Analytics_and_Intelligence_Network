@@ -8,6 +8,7 @@ import json
 import math
 from datetime import date
 from pathlib import Path
+from time import perf_counter
 from typing import Any
 
 from fastapi import FastAPI, Header, HTTPException, Query, Request, Response
@@ -27,7 +28,14 @@ from .analytics import (
     trends,
 )
 from .config import Settings
+from .ingestion import decode_import
 from .models import ImportResult, Observation, ObservationCreate
+from .observability import (
+    REQUEST_ID_HEADER,
+    log_access_event,
+    request_id_context,
+    resolve_request_id,
+)
 from .repository import ObservationStore
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
@@ -46,40 +54,6 @@ def _normalize_record(record: dict[str, Any]) -> dict[str, Any]:
     if row.get("site_name") and not row.get("site_id"):
         row["site_id"] = str(row["site_name"]).strip().lower().replace(" ", "-")[:64]
     return row
-
-
-def _decode_import(raw: bytes, content_type: str) -> list[dict[str, Any]]:
-    media = content_type.split(";", 1)[0].strip().lower()
-    if media in {"text/csv", "application/csv"}:
-        rows = list(csv.DictReader(io.StringIO(raw.decode("utf-8-sig"))))
-    elif media in {"application/json", "application/geo+json", "application/vnd.geo+json", ""}:
-        document = json.loads(raw.decode("utf-8-sig"))
-        if isinstance(document, list):
-            rows = document
-        elif isinstance(document, dict) and isinstance(document.get("observations"), list):
-            rows = document["observations"]
-        elif isinstance(document, dict) and document.get("type") == "FeatureCollection":
-            rows = []
-            for feature in document.get("features", []):
-                if not isinstance(feature, dict):
-                    raise TypeError("GeoJSON features must be objects")
-                properties = dict(feature.get("properties") or {})
-                geometry = feature.get("geometry") or {}
-                if geometry.get("type") == "Point":
-                    coordinates = geometry.get("coordinates") or []
-                    if len(coordinates) != 2:
-                        raise ValueError("Point geometry needs exactly two coordinates")
-                    properties["lon"], properties["lat"] = coordinates
-                rows.append(properties)
-        else:
-            raise ValueError("JSON must be an array, observations object, or GeoJSON FeatureCollection")
-    else:
-        raise ValueError("Supported formats are JSON, GeoJSON and CSV")
-    if not rows or len(rows) > 5000:
-        raise ValueError("Import must contain between 1 and 5,000 records")
-    if any(not isinstance(row, dict) for row in rows):
-        raise TypeError("Every imported record must be an object")
-    return [_normalize_record(row) for row in rows]
 
 
 def _authorize(token: str | None, authorization: str | None) -> None:
@@ -150,6 +124,34 @@ def create_app(
     }
 
     @app.middleware("http")
+    async def request_observability(request: Request, call_next):
+        request_id = resolve_request_id(request.headers.get(REQUEST_ID_HEADER))
+        request.state.request_id = request_id
+        context_token = request_id_context.set(request_id)
+        started = perf_counter()
+        status_code = 500
+        try:
+            response = await call_next(request)
+            status_code = response.status_code
+            response.headers[REQUEST_ID_HEADER] = request_id
+            response.headers.setdefault(
+                "Server-Timing",
+                f"app;dur={(perf_counter() - started) * 1000:.2f}",
+            )
+            return response
+        finally:
+            try:
+                log_access_event(
+                    request_id=request_id,
+                    method=request.method,
+                    path=request.url.path,
+                    status_code=status_code,
+                    duration_ms=(perf_counter() - started) * 1000,
+                )
+            finally:
+                request_id_context.reset(context_token)
+
+    @app.middleware("http")
     async def security_headers(request: Request, call_next):
         response = await call_next(request)
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
@@ -176,7 +178,27 @@ def create_app(
 
     @app.get("/api/v1/health", tags=["system"])
     def health():
+        """Backward-compatible liveness endpoint."""
         return {"status": "ok", "service": "eon", "version": __version__}
+
+    @app.get("/api/v1/health/live", tags=["system"])
+    def liveness():
+        """Report that the application process is responsive."""
+        return {"status": "alive", "service": "eon", "version": __version__}
+
+    @app.get("/api/v1/health/ready", tags=["system"])
+    def readiness(response: Response):
+        """Report whether the JSON data file and its storage directory are usable."""
+        checks = store.readiness()
+        ready = all(checks.values())
+        if not ready:
+            response.status_code = 503
+        return {
+            "status": "ready" if ready else "not_ready",
+            "service": "eon",
+            "version": __version__,
+            "checks": checks,
+        }
 
     @app.get("/api/v1/metadata", tags=["system"])
     def metadata():
@@ -295,7 +317,7 @@ def create_app(
             if len(body) > limit:
                 raise HTTPException(413, f"Import exceeds the {limit}-byte limit")
         try:
-            rows = _decode_import(bytes(body), request.headers.get("content-type", "application/json"))
+            rows = decode_import(bytes(body), request.headers.get("content-type", "application/json"))
             parsed = [Observation.model_validate(row) for row in rows]
         except ValidationError as exc:
             raise HTTPException(422, detail=exc.errors(include_url=False)) from exc
