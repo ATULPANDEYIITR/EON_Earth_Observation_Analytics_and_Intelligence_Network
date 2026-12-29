@@ -252,7 +252,11 @@ async function refresh(options = {}) {
     ]);
     renderWorkspace({summary,sites,alerts,quality,regions,metadata});
     if (readiness && readiness.status !== "ready") {
-      setConnection(false,"Storage is not ready");
+      $("#connection-led").className = "connection-led offline";
+      setText("#system-status","STORAGE DEGRADED");
+      setText("#api-state","EON API RESPONDING");
+      setText("#connection-detail","Storage readiness check failed");
+      setText("#storage-mode","NOT READY");
       showToast("EON API responded, but storage readiness failed.", "error");
     }
     await refreshTrend();
