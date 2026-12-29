@@ -57,7 +57,8 @@ function filteredSites() {
 
 function renderSites() {
   const sites = filteredSites();
-  state.filteredSiteCount = sites.length;\n  const pageCount = Math.max(1, Math.ceil(sites.length / state.pageSize));
+  state.filteredSiteCount = sites.length;
+  const pageCount = Math.max(1, Math.ceil(sites.length / state.pageSize));
   state.page = Math.min(state.page, pageCount);
   const start = (state.page - 1) * state.pageSize;
   const visible = sites.slice(start, start + state.pageSize);
