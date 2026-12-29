@@ -71,7 +71,7 @@ The per-site trend includes slope per 30 days, R² and a direction label when en
 - `application/geo+json`: GeoJSON FeatureCollection of Point features. Coordinates are [longitude, latitude]; spectral and site fields belong in feature properties.
 - `text/csv`: UTF-8 CSV with headers matching observation fields.
 
-Imports are limited to 5,000 rows and the configured byte limit (1 KiB–50 MiB). The complete batch is validated before it is persisted. Existing IDs are counted as skipped duplicates; repeated IDs inside the same new batch are rejected.
+Imports are limited to 5,000 rows and the configured byte limit (1 KiB–50 MiB). CSV headers must be non-empty and unique, and each row must match its header width. GeoJSON imports accept Point features only, with exactly two finite numeric coordinates in longitude/latitude order and object-or-null properties. The complete batch is validated before it is persisted. Existing IDs are counted as skipped duplicates; repeated IDs inside the same new batch are rejected.
 
 Exports:
 - `GET /api/v1/export.csv`: source observations, all spectral indices and metadata-quality fields. Untrusted text beginning with spreadsheet formula characters is neutralized.

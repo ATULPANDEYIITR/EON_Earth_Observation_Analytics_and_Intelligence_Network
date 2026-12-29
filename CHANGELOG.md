@@ -6,6 +6,8 @@ All notable changes to EON are recorded here.
 
 ### Added
 
+- Strict CSV header/row-shape validation and GeoJSON Point feature/coordinate validation at the ingestion boundary.
+
 - Request correlation through validated `X-Request-ID` headers and privacy-conscious structured JSON access events.
 - Separate process liveness and storage readiness endpoints; Docker health checks now inspect persistence readiness.
 
