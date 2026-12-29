@@ -72,7 +72,7 @@ def _decode_geojson(document: dict[str, Any]) -> list[dict[str, Any]]:
         longitude, latitude = coordinates
         for value in (longitude, latitude):
             if isinstance(value, bool) or not isinstance(value, (int, float)):
-                raise ValueError(f"GeoJSON feature {index} coordinates must be finite numbers")
+                raise TypeError(f"GeoJSON feature {index} coordinates must be numeric values")
             try:
                 finite = math.isfinite(value)
             except (OverflowError, ValueError):

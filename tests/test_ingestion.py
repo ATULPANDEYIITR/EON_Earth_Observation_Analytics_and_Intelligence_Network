@@ -81,7 +81,7 @@ def test_geojson_rejects_invalid_point_coordinates(coordinates):
         }],
     }
 
-    with pytest.raises(ValueError, match="coordinates|Point must"):
+    with pytest.raises((TypeError, ValueError), match="coordinates|Point must"):
         decode_import(json.dumps(document).encode(), "application/geo+json")
 
 
