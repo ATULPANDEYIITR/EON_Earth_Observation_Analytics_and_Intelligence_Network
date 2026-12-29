@@ -49,3 +49,13 @@
 - Metadata QA is a transparent heuristic, not a calibrated pixel QA product.
 - Change signals are review-prioritization heuristics, not verified incidents.
 - JSON persistence is single-process; horizontal scaling requires a transactional database adapter.
+
+## Operational hardening milestone — 2026-12-29
+
+- Added validated request IDs, response propagation, request-scoped context and structured access events.
+- Restricted access telemetry to method, path, status, duration and request ID; query strings, bodies, cookies, authorization headers and client addresses are excluded.
+- Added process liveness and storage readiness endpoints while retaining the existing health endpoint for compatibility.
+- Readiness verifies observation-file readability and temporary-file write/flush/fsync capability in the configured data directory.
+- Updated Dockerfile and Compose health checks to use storage readiness.
+- Added automated tests for request ID validation, response headers, telemetry privacy, readiness success and storage failure behavior.
+- GitHub Actions validation is pending for this branch; no local test result is claimed.

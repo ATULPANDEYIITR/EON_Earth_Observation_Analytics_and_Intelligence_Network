@@ -6,6 +6,14 @@ The application publishes an OpenAPI contract at `/api/openapi.json`, Swagger UI
 
 Set `EON_API_TOKEN` to a secret of at least 24 characters to protect create, import and delete endpoints. Production mode (`EON_ENV=production`) refuses to start without this token. Pass it as `Authorization: Bearer <token>`. Read endpoints remain available without a token.
 
+## Health probes
+
+- `GET /api/v1/health`: backward-compatible liveness response.
+- `GET /api/v1/health/live`: confirms that the application process responds; it does not inspect persistence.
+- `GET /api/v1/health/ready`: checks that the observation file is readable and that its parent directory can create, flush and remove a temporary file. It returns HTTP 200 when both checks pass and HTTP 503 otherwise. The response exposes Boolean check results, not filesystem paths.
+
+Dockerfile and Compose health checks use the readiness endpoint. Use the liveness endpoint for process supervision and readiness for traffic admission.
+
 ## Request correlation and access telemetry
 
 Every HTTP response includes an `X-Request-ID` response header. A caller-supplied value is accepted only when it contains 1–64 ASCII letters, digits, periods, underscores or hyphens; otherwise EON generates a new identifier. The same identifier is attached to the request context for application logs.

@@ -2,6 +2,13 @@
 
 All notable changes to EON are recorded here.
 
+## [Unreleased]
+
+### Added
+
+- Request correlation through validated `X-Request-ID` headers and privacy-conscious structured JSON access events.
+- Separate process liveness and storage readiness endpoints; Docker health checks now inspect persistence readiness.
+
 ## [1.1.0] - 2026-12-24
 
 ### Added

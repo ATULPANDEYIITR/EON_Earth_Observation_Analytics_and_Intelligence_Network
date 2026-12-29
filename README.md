@@ -56,7 +56,7 @@ docker compose logs -f eon
 
 Compose persists observations in the `eon-data` named volume. The container runs as a non-root user, drops Linux capabilities, enables `no-new-privileges`, uses a read-only root filesystem and provides a dedicated temporary filesystem. Terminate with `docker compose down`; the named data volume is retained unless explicitly removed.
 
-Place the service behind HTTPS/TLS and network access controls. Back up the named volume or configured data file using a consistent backup procedure. Do not expose the unauthenticated development profile to an untrusted network.
+Docker health checks use `/api/v1/health/ready`, which verifies that the observation file can be read and the data directory can create, flush and remove a temporary probe file. `/api/v1/health/live` is the process liveness endpoint. Place the service behind HTTPS/TLS and network access controls. Back up the named volume or configured data file using a consistent backup procedure. Do not expose the unauthenticated development profile to an untrusted network.
 
 ## Configuration
 
@@ -79,7 +79,7 @@ Generate a strong token, for example with `[Convert]::ToHexString([Security.Cryp
 
 | Method | Path | Description |
 |---|---|---|
-| GET | `/api/v1/health` | Health check |
+| GET | `/api/v1/health` | Backward-compatible liveness check |\n| GET | `/api/v1/health/live` | Process liveness probe |\n| GET | `/api/v1/health/ready` | Observation-file and storage-directory readiness probe |
 | GET | `/api/v1/metadata` | Capabilities and runtime settings |
 | GET | `/api/v1/regions` | Region list |
 | GET | `/api/v1/sites` | Site-level summaries |
